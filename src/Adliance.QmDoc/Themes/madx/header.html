@@ -6,7 +6,8 @@
     <title>{{ TITLE }}</title>
     {{ CSS }}
 </head>
-<body>
+<!-- transparent, otherwise the background of the theme (included via CSS) covers the top/bottom pixels of the page content, eg. the borders of figures and callouts -->
+<body style="background-color: transparent;">
 
 <div style="position:absolute; left:97px; top:35px; color: var(--color-li); font-weight: bold; font-size: 14px;">
     www.madx.com

@@ -14,7 +14,11 @@ figure {
     border: 1px solid var(--color-figure-border);
     border-radius: var(--borderRadius-figure);
     page-break-inside: avoid;
-    transform: translateY(2px); /* move down a little bit to avoid the cropping of top-border on new pages */
+
+    /* eg. a table when the caption is above it, otherwise its margin adds to the padding of the figure */
+    > :last-child {
+        margin-bottom: 0;
+    }
 
     p:last-of-type {
         margin-bottom: 0;

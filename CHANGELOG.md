@@ -4,6 +4,13 @@ title: QmDoc Changelog
 
 All notable changes to QmDoc. New versions are built and published automatically from the `master` branch (version `3.2.<build>`), so changes are grouped by date. Breaking changes are marked as such.
 
+# 2026-12-07
+
+## Fixed
+- PDF: the top border of figures (images/tables with captions) and callouts is no longer cut off when they start at the top of a page. The background of the page header covered the first pixels of the page content.
+- Figures with the caption above a table (`^^^ Caption` in the opening line) and callouts that end with a list no longer have more space at the bottom than at the top.
+- Example `examples/input/borders-at-page-start.md` with all kinds of blocks at the top of a page.
+
 # 2026-11-24
 
 ## Changed

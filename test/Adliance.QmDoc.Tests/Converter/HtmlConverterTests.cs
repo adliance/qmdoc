@@ -427,7 +427,7 @@ public sealed class HtmlConverterTests : IDisposable
         var converter = new CapturingHtmlConverter(new HtmlParameters { Source = _dir.Combine("src"), Target = _dir.Combine("out") }, saveMarkdown: true);
         await converter.Run();
 
-        Assert.Equal(4, converter.Results.Count);
+        Assert.Equal(5, converter.Results.Count);
         foreach (var (file, context) in converter.Results)
         {
             Assert.True(_dir.Exists("out/" + Path.ChangeExtension(file.SourceRelativePath, ".html")));
