@@ -198,6 +198,8 @@ public sealed class HtmlConverterTests : IDisposable
 
     [Theory]
     [InlineData("theme: madx", "madx")]
+    [InlineData("theme: MADX", "madx")] // theme names are case insensitive
+    [InlineData("theme: MadX", "madx")]
     [InlineData("theme: _shared", "2026")] // internal themes can't be used
     [InlineData("title: no theme", "2026")]
     public async Task Run_ThemeFromFrontmatter(string frontmatter, string expectedTheme)
@@ -206,10 +208,13 @@ public sealed class HtmlConverterTests : IDisposable
         Assert.Equal(expectedTheme, converter.SingleContext.Theme);
     }
 
-    [Fact]
-    public async Task Run_ThemeFromParameter()
+    [Theory]
+    [InlineData("madx")]
+    [InlineData("MADX")]
+    [InlineData("Madx")]
+    public async Task Run_ThemeFromParameter(string theme)
     {
-        var (_, converter) = await Convert("Text", configure: p => p.Theme = "madx");
+        var (_, converter) = await Convert("Text", configure: p => p.Theme = theme);
         Assert.Equal("madx", converter.SingleContext.Theme);
     }
 

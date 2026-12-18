@@ -47,6 +47,22 @@ public class ThemeProviderTests
         Assert.True(options.Pdf.TimeoutSeconds > 0);
     }
 
+    [Theory]
+    [InlineData("madx", "madx")]
+    [InlineData("MADX", "madx")]
+    [InlineData("MadX", "madx")]
+    [InlineData("2026", "2026")]
+    [InlineData("_shared", null)]
+    [InlineData("_SHARED", null)]
+    [InlineData("unknown-theme", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Resolve_IgnoresCase(string? theme, string? expected)
+    {
+        Assert.Equal(expected, ThemeProvider.Resolve(theme));
+        Assert.Equal(expected != null, ThemeProvider.Exists(theme!));
+    }
+
     [Fact]
     public void ThemeOptions_Defaults()
     {

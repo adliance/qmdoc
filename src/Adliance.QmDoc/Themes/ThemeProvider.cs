@@ -31,7 +31,18 @@ public static class ThemeProvider
         return embedded.Concat(local).Distinct().Order().ToList();
     }
 
-    public static bool Exists(string theme) => AvailableThemes().Contains(theme);
+    public static bool Exists(string theme) => Resolve(theme) != null;
+
+    /// <summary>
+    /// Returns the name of the theme as it is spelled in <see cref="AvailableThemes"/>, ignoring the case of the given name, or null if there is no such theme.
+    /// </summary>
+    public static string? Resolve(string? theme)
+    {
+        if (string.IsNullOrWhiteSpace(theme)) return null;
+        var themes = AvailableThemes();
+        return themes.FirstOrDefault(t => string.Equals(t, theme, StringComparison.Ordinal))
+               ?? themes.FirstOrDefault(t => string.Equals(t, theme, StringComparison.OrdinalIgnoreCase));
+    }
 
     public static string GetHeader(string theme) =>
         GetSingleContent(theme, "header.html") ?? "";

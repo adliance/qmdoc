@@ -264,11 +264,14 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
         else if (parameters is ThemedConversionParameters themedParameters && !string.IsNullOrWhiteSpace(themedParameters.Theme)) context.Theme = themedParameters.Theme;
 
         if (string.IsNullOrWhiteSpace(context.Theme)) context.Theme = ThemeProvider.DefaultTheme;
-        if (!ThemeProvider.Exists(context.Theme))
+        var resolved = ThemeProvider.Resolve(context.Theme);
+        if (resolved == null)
         {
             Program.WriteLine($"\t\t Unknown theme \"{context.Theme}\", using the default theme \"{ThemeProvider.DefaultTheme}\" instead. Available themes: {string.Join(", ", ThemeProvider.AvailableThemes())}.");
-            context.Theme = ThemeProvider.DefaultTheme;
+            resolved = ThemeProvider.DefaultTheme;
         }
+
+        context.Theme = resolved;
 
         return context.Theme;
     }

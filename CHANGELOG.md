@@ -4,6 +4,11 @@ title: QmDoc Changelog
 
 All notable changes to QmDoc. New versions are built and published automatically from the `master` branch (version `3.2.<build>`), so changes are grouped by date. Breaking changes are marked as such.
 
+# 2026-12-18
+
+## Fixed
+- Theme names are no longer case sensitive, eg. `theme: MADX` in the frontmatter, `--theme Madx` or `qmdoc set-theme --theme MADX` now use the `madx` theme instead of falling back to the default theme.
+
 # 2026-12-07
 
 ## Fixed

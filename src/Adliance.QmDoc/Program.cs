@@ -186,7 +186,7 @@ public class Program
     {
         var options = OptionsProvider.LoadOptions();
         UpdateTheme(options, parameters.Theme);
-        Console.WriteLine($"Changed theme to \"{parameters.Theme}\". All conversions will use this theme from now on.");
+        Console.WriteLine($"Changed theme to \"{options.Theme}\". All conversions will use this theme from now on.");
     }
 
     private static void UpdateTheme(Options.Options options, string theme)
@@ -196,12 +196,10 @@ public class Program
             return;
         }
 
-        if (!ThemeProvider.Exists(theme))
-        {
-            throw new InvalidOperationException($"Unknown theme \"{theme}\". Available themes: {string.Join(", ", ThemeProvider.AvailableThemes())}.");
-        }
+        var resolved = ThemeProvider.Resolve(theme)
+                       ?? throw new InvalidOperationException($"Unknown theme \"{theme}\". Available themes: {string.Join(", ", ThemeProvider.AvailableThemes())}.");
 
-        options.Theme = theme;
+        options.Theme = resolved;
         OptionsProvider.StoreOptions(options);
     }
 }
