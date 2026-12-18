@@ -43,7 +43,11 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
 
     public Quantity Divide(Quantity other)
     {
-        if (other.Value == 0) throw new CalculationException("Division by zero.");
+        if (other.Value == 0)
+        {
+            throw new CalculationException("Division by zero.");
+        }
+
         var unit = Unit.Divide(other.Unit);
         return new Quantity(Checked(() => Value / other.Value), unit, Math.Max(Decimals, other.Decimals), PickStyle(this, other, unit));
     }
@@ -59,7 +63,11 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
         {
             var maxDecimals = Math.Max(Decimals, 2);
             var needed = NeededDecimals(Math.Round(Value, maxDecimals, MidpointRounding.AwayFromZero));
-            if (Unit.ContainsCurrency) return Decimals == 0 && needed == 0 ? 0 : maxDecimals;
+            if (Unit.ContainsCurrency)
+            {
+                return Decimals == 0 && needed == 0 ? 0 : maxDecimals;
+            }
+
             return Math.Max(Decimals, needed);
         }
     }
@@ -71,7 +79,10 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
         var naturalDecimals = DisplayDecimals;
         var decimals = Math.Max(naturalDecimals, minimumDecimals);
         var rounded = Math.Round(Value, decimals, MidpointRounding.AwayFromZero);
-        if (rounded == 0) rounded = 0; // avoid "-0"
+        if (rounded == 0)
+        {
+            rounded = 0; // avoid "-0"
+        }
 
         string number;
         if (naturalDecimals == 0 && Style.DashForNoCents && Unit.ContainsCurrency)
@@ -82,11 +93,17 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
         {
             number = rounded.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), culture);
         }
-        if (Unit.IsNone) return number;
+        if (Unit.IsNone)
+        {
+            return number;
+        }
 
         // a unit without numerator ("1/h") is written as "5/h" and not as "5 1/h" (or even "51/h")
         var unit = Unit.ToString();
-        if (unit.StartsWith("1/", StringComparison.Ordinal)) return number + unit[1..];
+        if (unit.StartsWith("1/", StringComparison.Ordinal))
+        {
+            return number + unit[1..];
+        }
 
         // non-breaking space, so that number and unit are never split across lines
         var separator = Style.SpaceBetween ? "\u00A0" : "";
@@ -96,7 +113,11 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
     private static int NeededDecimals(decimal value)
     {
         var decimals = 0;
-        while (decimals < 28 && Math.Round(value, decimals) != value) decimals++;
+        while (decimals < 28 && Math.Round(value, decimals) != value)
+        {
+            decimals++;
+        }
+
         return decimals;
     }
 
@@ -105,10 +126,17 @@ public sealed record Quantity(decimal Value, Unit Unit, int Decimals, UnitStyle 
     /// </summary>
     private static UnitStyle PickStyle(Quantity a, Quantity b, Unit resultUnit)
     {
-        if (resultUnit.IsNone) return default;
+        if (resultUnit.IsNone)
+        {
+            return default;
+        }
 
         Quantity? source = null;
-        if (resultUnit.ContainsCurrency) source = a.Unit.ContainsCurrency ? a : b.Unit.ContainsCurrency ? b : null;
+        if (resultUnit.ContainsCurrency)
+        {
+            source = a.Unit.ContainsCurrency ? a : b.Unit.ContainsCurrency ? b : null;
+        }
+
         source ??= a.Unit.IsNone ? b : a;
         return source.Style;
     }

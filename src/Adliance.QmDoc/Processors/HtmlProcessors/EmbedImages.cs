@@ -17,7 +17,10 @@ public class EmbedImages(string sourceFilePath) : IHtmlProcessor
         result.ResultingHtml = Regex.Replace(html, "<img src=\"(.*?)\"", m =>
         {
             var imageUrl = m.Groups[1].Value;
-            if (IsRemote(imageUrl)) return m.Value;
+            if (IsRemote(imageUrl))
+            {
+                return m.Value;
+            }
 
             // Markdig percent-encodes spaces and non-ASCII characters ("my%20image.png") and HTML-encodes "&"
             var imagePath = Uri.UnescapeDataString(WebUtility.HtmlDecode(imageUrl));

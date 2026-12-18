@@ -23,7 +23,10 @@ public partial class SetCorrectChaptersLinkTitle(string filePath) : IHtmlProcess
         var hMatches = Regex.Matches(html, "<h\\d id=\"(.*?)\"(?: data-line=\"\\d+\")?>(.*?)</h\\d>");
         foreach (Match? m in hMatches)
         {
-            if (m == null) continue;
+            if (m == null)
+            {
+                continue;
+            }
 
             var id = m.Groups[1].Value;
             // the whole heading including formatting like <code>, but without links (eg. footnotes), which can't be nested
@@ -45,7 +48,10 @@ public partial class SetCorrectChaptersLinkTitle(string filePath) : IHtmlProcess
         // also check for links to non-existing chapters
         foreach (Match? m in hrefMatches)
         {
-            if (m == null) continue;
+            if (m == null)
+            {
+                continue;
+            }
 
             var id = Uri.UnescapeDataString(m.Groups[1].Value);
             var hasMatchingId = Regex.IsMatch(html, $" id=\"{Regex.Escape(id)}\"", RegexOptions.IgnoreCase);
@@ -90,7 +96,11 @@ public partial class SetCorrectChaptersLinkTitle(string filePath) : IHtmlProcess
         return Regex.Replace(html, "href=\"#(.*?)\"", m =>
         {
             var id = Uri.UnescapeDataString(m.Groups[1].Value);
-            if (ids.Contains(id) || !legacyIds.TryGetValue(id, out var newId)) return m.Value;
+            if (ids.Contains(id) || !legacyIds.TryGetValue(id, out var newId))
+            {
+                return m.Value;
+            }
+
             return $"href=\"#{Uri.EscapeDataString(newId)}\"";
         });
     }

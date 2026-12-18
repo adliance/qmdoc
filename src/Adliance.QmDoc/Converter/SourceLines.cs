@@ -44,11 +44,18 @@ public static class SourceLines
         var lines = new Dictionary<Block, int>();
         foreach (var block in document.Descendants<Block>()) // parents come before their children
         {
-            if (block.Line < 0 || block.Line >= map.Length) continue;
+            if (block.Line < 0 || block.Line >= map.Length)
+            {
+                continue;
+            }
 
             // a block never starts before its parent (eg. the header row of a table created by a placeholder has a bogus line)
             var line = map[block.Line];
-            if (block.Parent != null && lines.TryGetValue(block.Parent, out var parentLine)) line = Math.Max(line, parentLine);
+            if (block.Parent != null && lines.TryGetValue(block.Parent, out var parentLine))
+            {
+                line = Math.Max(line, parentLine);
+            }
+
             lines[block] = line;
             block.GetAttributes().AddPropertyIfNotExist(Attribute, line.ToString(CultureInfo.InvariantCulture));
         }
@@ -69,7 +76,10 @@ public static class SourceLines
         foreach (var block in LineDiff.Diff(sourceLines, processedLines))
         {
             // unchanged lines before the block
-            while (processedLine < block.InsertStartB) map[processedLine++] = sourceLine++;
+            while (processedLine < block.InsertStartB)
+            {
+                map[processedLine++] = sourceLine++;
+            }
 
             for (var i = 0; i < block.InsertCountB; i++)
             {
@@ -82,9 +92,16 @@ public static class SourceLines
             processedLine = block.InsertStartB + block.InsertCountB;
         }
 
-        while (processedLine < map.Length) map[processedLine++] = sourceLine++;
+        while (processedLine < map.Length)
+        {
+            map[processedLine++] = sourceLine++;
+        }
 
-        for (var i = 0; i < map.Length; i++) map[i] = Math.Clamp(map[i], 0, Math.Max(sourceLines.Length - 1, 0));
+        for (var i = 0; i < map.Length; i++)
+        {
+            map[i] = Math.Clamp(map[i], 0, Math.Max(sourceLines.Length - 1, 0));
+        }
+
         return map;
     }
 
@@ -98,11 +115,18 @@ public static class SourceLines
     {
         for (var line = start + count - 1; line >= start; line--)
         {
-            if (!string.IsNullOrWhiteSpace(sourceLines[line])) return line;
+            if (!string.IsNullOrWhiteSpace(sourceLines[line]))
+            {
+                return line;
+            }
         }
 
         var next = start + count;
-        while (next < sourceLines.Count - 1 && string.IsNullOrWhiteSpace(sourceLines[next])) next++;
+        while (next < sourceLines.Count - 1 && string.IsNullOrWhiteSpace(sourceLines[next]))
+        {
+            next++;
+        }
+
         return next;
     }
 }

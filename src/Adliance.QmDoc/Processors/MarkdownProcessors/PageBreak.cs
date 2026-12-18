@@ -23,7 +23,10 @@ public class PageBreak : IMarkdownProcessor
     public MarkdownProcessorContext Apply(MarkdownProcessorContext markdownContext)
     {
         var markdown = markdownContext.Markdown;
-        if (!markdown.Contains("---", StringComparison.Ordinal)) return markdownContext;
+        if (!markdown.Contains("---", StringComparison.Ordinal))
+        {
+            return markdownContext;
+        }
 
         var pageBreaks = Markdown.Parse(markdown, Pipeline)
             .Descendants<ThematicBreakBlock>()
@@ -45,7 +48,11 @@ public class PageBreak : IMarkdownProcessor
 
     private static bool IsBlankLine(string markdown, int start)
     {
-        if (start >= markdown.Length) return true;
+        if (start >= markdown.Length)
+        {
+            return true;
+        }
+
         var end = markdown.IndexOf('\n', start);
         return markdown.AsSpan(start, (end < 0 ? markdown.Length : end) - start).IsWhiteSpace();
     }

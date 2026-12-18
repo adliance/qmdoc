@@ -26,7 +26,11 @@ internal sealed class LinkRenderer(DocxRenderContext context) : DocxObjectRender
     {
         if (link.IsImage)
         {
-            if (!TryWriteImage(renderer, link)) renderer.WriteChildren(link); // the alternative text
+            if (!TryWriteImage(renderer, link))
+            {
+                renderer.WriteChildren(link); // the alternative text
+            }
+
             return;
         }
 
@@ -100,7 +104,11 @@ internal sealed class LinkRenderer(DocxRenderContext context) : DocxObjectRender
         if (!context.EmbeddedImages.TryGetValue(fullPath, out var relationshipId))
         {
             var imagePart = mainPart.AddImagePart(info.PartType);
-            using (var stream = new MemoryStream(data)) imagePart.FeedData(stream);
+            using (var stream = new MemoryStream(data))
+            {
+                imagePart.FeedData(stream);
+            }
+
             relationshipId = mainPart.GetIdOfPart(imagePart);
             context.EmbeddedImages[fullPath] = relationshipId;
         }
@@ -120,7 +128,10 @@ internal sealed class LinkRenderer(DocxRenderContext context) : DocxObjectRender
                 new DW.EffectExtent { LeftEdge = 0, TopEdge = 0, RightEdge = 0, BottomEdge = 0 },
                 docProperties, frameProperties, graphic)
             {
-                DistanceFromTop = 0U, DistanceFromBottom = 0U, DistanceFromLeft = 0U, DistanceFromRight = 0U
+                DistanceFromTop = 0U,
+                DistanceFromBottom = 0U,
+                DistanceFromLeft = 0U,
+                DistanceFromRight = 0U
             };
         }
         else
@@ -165,5 +176,6 @@ internal sealed class LinkRenderer(DocxRenderContext context) : DocxObjectRender
                 new PIC.ShapeProperties(
                     new A.Transform2D(new A.Offset { X = 0, Y = 0 }, new A.Extents { Cx = width, Cy = height }),
                     new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }))
-        ) { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" });
+        )
+        { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" });
 }

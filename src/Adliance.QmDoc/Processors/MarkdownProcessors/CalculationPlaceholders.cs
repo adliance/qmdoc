@@ -8,7 +8,6 @@ using Adliance.QmDoc.Extensions;
 using Adliance.QmDoc.Processors.MarkdownProcessors.Calculation;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
-using Markdig.Syntax.Inlines;
 
 namespace Adliance.QmDoc.Processors.MarkdownProcessors;
 
@@ -57,7 +56,10 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
         var markdown = markdownContext.Markdown;
         var matches = PlaceholderRegex().Matches(markdown);
         var sumsWithoutEquals = SumWithoutEqualsRegex().Matches(markdown);
-        if (matches.Count == 0 && sumsWithoutEquals.Count == 0) return markdownContext;
+        if (matches.Count == 0 && sumsWithoutEquals.Count == 0)
+        {
+            return markdownContext;
+        }
 
         var document = Markdig.Markdown.Parse(markdown, markdownContext.Pipeline);
         var codeSpans = CodeSpans.Find(document);
@@ -69,9 +71,15 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
         }
 
         var placeholders = matches.Where(m => !IsInCode(m)).Select(m => new Placeholder(m)).ToList();
-        if (placeholders.Count == 0) return markdownContext;
+        if (placeholders.Count == 0)
+        {
+            return markdownContext;
+        }
 
-        foreach (var table in document.Descendants<Table>()) TableModel.Build(table, markdown, placeholders);
+        foreach (var table in document.Descendants<Table>())
+        {
+            TableModel.Build(table, markdown, placeholders);
+        }
 
         var evaluator = new Evaluator(GetCulture(markdownContext), markdownContext.Frontmatter.Custom);
         foreach (var placeholder in placeholders)
@@ -107,11 +115,17 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
     private CultureInfo GetCulture(MarkdownProcessorContext markdownContext)
     {
         var name = markdownContext.Frontmatter.Culture;
-        if (string.IsNullOrWhiteSpace(name)) return DefaultCulture;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return DefaultCulture;
+        }
 
         // ICU accepts any well-formed name (eg. "xx-YY") and silently falls back to invariant formatting, so check against the known cultures
         var culture = CultureInfo.GetCultures(CultureTypes.AllCultures).FirstOrDefault(c => c.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (culture != null && !string.IsNullOrEmpty(culture.Name)) return culture;
+        if (culture != null && !string.IsNullOrEmpty(culture.Name))
+        {
+            return culture;
+        }
 
         markdownContext.Errors.Add(new ProcessorError(filePath, $"Culture \"{name}\" is unknown, using \"{DefaultCulture.Name}\" instead."));
         return DefaultCulture;
@@ -159,7 +173,11 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
                 if (row.IsHeader)
                 {
                     // only the first header row names the columns, placeholders in headers can't use references
-                    if (!headerDone) model._headers.AddRange(cells.Select(c => Normalize(GetText(c, markdown))));
+                    if (!headerDone)
+                    {
+                        model._headers.AddRange(cells.Select(c => Normalize(GetText(c, markdown))));
+                    }
+
                     headerDone = true;
                     continue;
                 }
@@ -218,17 +236,32 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
             var normalized = Normalize(reference);
 
             var exact = IndexesWhere(names, n => n.Equals(normalized, StringComparison.OrdinalIgnoreCase));
-            if (exact.Count == 1) return exact[0];
-            if (exact.Count > 1) throw new CalculationException($"There are multiple {kindPlural} named \"{normalized}\", please use the {kind} number instead.");
+            if (exact.Count == 1)
+            {
+                return exact[0];
+            }
+
+            if (exact.Count > 1)
+            {
+                throw new CalculationException($"There are multiple {kindPlural} named \"{normalized}\", please use the {kind} number instead.");
+            }
 
             if (int.TryParse(normalized, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
             {
-                if (number >= 1 && number <= names.Count) return number - 1;
+                if (number >= 1 && number <= names.Count)
+                {
+                    return number - 1;
+                }
+
                 throw new CalculationException($"There is no {kind} {number}, the table has {names.Count} {kindPlural}{(kind == "row" ? " (not counting the header)" : "")}.");
             }
 
             var partial = LenientMatching.FindPartial(names, normalized);
-            if (partial.Count == 1) return partial[0];
+            if (partial.Count == 1)
+            {
+                return partial[0];
+            }
+
             if (partial.Count > 1)
             {
                 var candidates = string.Join(", ", partial.Select(i => $"\"{names[i]}\""));
@@ -260,9 +293,20 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
 
         public Quantity Evaluate(Placeholder placeholder)
         {
-            if (placeholder.Result != null) return placeholder.Result;
-            if (placeholder.Error != null) throw new CalculationException(placeholder.Error);
-            if (placeholder.IsEvaluating) throw new CalculationException("The calculation refers to itself (circular reference).");
+            if (placeholder.Result != null)
+            {
+                return placeholder.Result;
+            }
+
+            if (placeholder.Error != null)
+            {
+                throw new CalculationException(placeholder.Error);
+            }
+
+            if (placeholder.IsEvaluating)
+            {
+                throw new CalculationException("The calculation refers to itself (circular reference).");
+            }
 
             placeholder.IsEvaluating = true;
             try
@@ -289,7 +333,10 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
             for (var row = 0; row < cell.Row; row++)
             {
                 var other = cell.Table.Rows[row].ElementAtOrDefault(cell.Column);
-                if (other == null || other.IsSum) continue;
+                if (other == null || other.IsSum)
+                {
+                    continue;
+                }
 
                 Quantity? value;
                 try
@@ -301,7 +348,11 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
                     throw new CalculationException($"Row {row + 1}: {ex.Message}");
                 }
 
-                if (value == null) continue;
+                if (value == null)
+                {
+                    continue;
+                }
+
                 result = result == null ? value : result.Add(value);
             }
 
@@ -325,7 +376,10 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
             }
 
             var target = cell.Table.Rows[row].ElementAtOrDefault(column);
-            if (target == cell) throw new CalculationException($"{description} refers to its own cell.");
+            if (target == cell)
+            {
+                throw new CalculationException($"{description} refers to its own cell.");
+            }
 
             try
             {
@@ -339,8 +393,16 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
 
         private Quantity ResolveName(Placeholder placeholder, string name)
         {
-            if (name.Equals(SumKeyword, StringComparison.OrdinalIgnoreCase)) return Sum(placeholder);
-            if (_frontmatterCache.TryGetValue(name, out var cached)) return cached;
+            if (name.Equals(SumKeyword, StringComparison.OrdinalIgnoreCase))
+            {
+                return Sum(placeholder);
+            }
+
+            if (_frontmatterCache.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
             if (!frontmatter.TryGetValue(name, out var value))
             {
                 throw new CalculationException($"\"{name}\" is not defined in the frontmatter. Table columns are written in square brackets like \"[{name}]\".");
@@ -363,8 +425,15 @@ public partial class CalculationPlaceholders(string filePath) : IMarkdownProcess
         /// </summary>
         private Quantity? GetCellValue(CellModel cell)
         {
-            if (cell.Placeholders.Count > 1) throw new CalculationException("The cell contains more than one calculation.");
-            if (cell.Placeholders.Count == 1) return Evaluate(cell.Placeholders[0]);
+            if (cell.Placeholders.Count > 1)
+            {
+                throw new CalculationException("The cell contains more than one calculation.");
+            }
+
+            if (cell.Placeholders.Count == 1)
+            {
+                return Evaluate(cell.Placeholders[0]);
+            }
 
             var text = Normalize(cell.Text);
             return EmptyValues.Contains(text) ? null : ExpressionParser.ParseValue(text, Culture);

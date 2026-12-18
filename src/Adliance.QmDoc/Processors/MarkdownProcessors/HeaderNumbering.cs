@@ -11,7 +11,11 @@ public class HeaderNumbering(bool enable) : IMarkdownProcessor
 {
     public MarkdownProcessorContext Apply(MarkdownProcessorContext markdownContext)
     {
-        if (!enable) return markdownContext;
+        if (!enable)
+        {
+            return markdownContext;
+        }
+
         var document = Markdown.Parse(markdownContext.Markdown, markdownContext.Pipeline);
 
         var h1 = 0;
@@ -24,8 +28,15 @@ public class HeaderNumbering(bool enable) : IMarkdownProcessor
 
         foreach (var heading in document.Descendants<HeadingBlock>())
         {
-            if (heading.Level > 4) continue;
-            if (heading is { Line: 0, Level: 4 }) continue; // document author — leave unnumbered
+            if (heading.Level > 4)
+            {
+                continue;
+            }
+
+            if (heading is { Line: 0, Level: 4 })
+            {
+                continue; // document author — leave unnumbered
+            }
 
             var text = GetText(markdownContext.Markdown[heading.Span.Start..(heading.Span.End + 1)], heading.IsSetext);
 
@@ -60,7 +71,9 @@ public class HeaderNumbering(bool enable) : IMarkdownProcessor
         spanReplacements.Sort((a, b) => b.Start.CompareTo(a.Start));
         var sb = new StringBuilder(markdownContext.Markdown);
         foreach (var (start, length, newHeading) in spanReplacements)
+        {
             sb.Remove(start, length).Insert(start, newHeading);
+        }
 
         var result = sb.ToString();
 
@@ -79,7 +92,10 @@ public class HeaderNumbering(bool enable) : IMarkdownProcessor
     /// </summary>
     private static string GetText(string headingMarkdown, bool isSetext)
     {
-        if (!isSetext) return headingMarkdown.TrimStart('#').Trim();
+        if (!isSetext)
+        {
+            return headingMarkdown.TrimStart('#').Trim();
+        }
 
         var lines = headingMarkdown.Split('\n');
         return string.Join(" ", lines[..^1].Select(l => l.Trim()));

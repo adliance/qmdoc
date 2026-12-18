@@ -40,7 +40,10 @@ public partial class DocxConverter(DocxParameters parameters, Options.Options op
             new FootnoteLinkRenderer(context),
             new FootnoteGroupRenderer(context)
         ];
-        for (var i = 0; i < ownRenderers.Length; i++) renderer.ObjectRenderers.Insert(i, ownRenderers[i]);
+        for (var i = 0; i < ownRenderers.Length; i++)
+        {
+            renderer.ObjectRenderers.Insert(i, ownRenderers[i]);
+        }
 
         var markdownDocument = Markdown.Parse(markdownContext.Markdown, markdownContext.Pipeline);
         context.CollectHeadings(markdownDocument);
@@ -52,10 +55,17 @@ public partial class DocxConverter(DocxParameters parameters, Options.Options op
         IconBlocksProcessor.Apply(document, theme);
         var authorParagraphs = AuthorLineProcessor.Apply(document, markdownContext.Frontmatter.Author);
         var title = ApplyCommonPlaceholders(file, "{{ TITLE }}", markdownContext);
-        if (markdownContext.Frontmatter.EnableDocumentTitle != false) TitleBlockProcessor.Apply(document, title, authorParagraphs);
+        if (markdownContext.Frontmatter.EnableDocumentTitle != false)
+        {
+            TitleBlockProcessor.Apply(document, title, authorParagraphs);
+        }
+
         FooterProcessor.Apply(document, title, ApplyCommonPlaceholders(file, "{{ GIT_DATE_VERSION }}", markdownContext));
 
-        foreach (var e in context.Errors) Program.WriteLine($"\t\t {e.ErrorMessage}");
+        foreach (var e in context.Errors)
+        {
+            Program.WriteLine($"\t\t {e.ErrorMessage}");
+        }
 
         var tempPath = Path.GetTempFileName();
         try
@@ -81,8 +91,16 @@ public partial class DocxConverter(DocxParameters parameters, Options.Options op
     internal static string GetLanguage(ConverterFile file, MarkdownProcessorContext markdownContext)
     {
         var languageCode = Path.GetExtension(Path.GetFileNameWithoutExtension(file.SourceAbsolutePath)).TrimStart('.');
-        if (LanguageCodeRegex().IsMatch(languageCode) && TryGetSpecificCulture(languageCode, out var fromFileName)) return fromFileName;
-        if (!string.IsNullOrWhiteSpace(markdownContext.Frontmatter.Culture) && TryGetSpecificCulture(markdownContext.Frontmatter.Culture, out var fromCulture)) return fromCulture;
+        if (LanguageCodeRegex().IsMatch(languageCode) && TryGetSpecificCulture(languageCode, out var fromFileName))
+        {
+            return fromFileName;
+        }
+
+        if (!string.IsNullOrWhiteSpace(markdownContext.Frontmatter.Culture) && TryGetSpecificCulture(markdownContext.Frontmatter.Culture, out var fromCulture))
+        {
+            return fromCulture;
+        }
+
         return DefaultLanguage;
     }
 
@@ -92,7 +110,11 @@ public partial class DocxConverter(DocxParameters parameters, Options.Options op
         try
         {
             var culture = CultureInfo.CreateSpecificCulture(name.Trim());
-            if (string.IsNullOrEmpty(culture.Name)) return false;
+            if (string.IsNullOrEmpty(culture.Name))
+            {
+                return false;
+            }
+
             result = culture.Name;
             return true;
         }
@@ -109,8 +131,15 @@ public partial class DocxConverter(DocxParameters parameters, Options.Options op
     {
         foreach (var paragraph in body.Descendants<Paragraph>())
         {
-            if (!paragraph.Descendants<DW.Inline>().Any() || paragraph.Descendants<Text>().Any(t => !string.IsNullOrWhiteSpace(t.Text))) continue;
-            if (paragraph.ParagraphProperties?.NumberingProperties != null) continue;
+            if (!paragraph.Descendants<DW.Inline>().Any() || paragraph.Descendants<Text>().Any(t => !string.IsNullOrWhiteSpace(t.Text)))
+            {
+                continue;
+            }
+
+            if (paragraph.ParagraphProperties?.NumberingProperties != null)
+            {
+                continue;
+            }
 
             var pPr = paragraph.ParagraphProperties ??= new ParagraphProperties();
             pPr.Justification = new Justification { Val = JustificationValues.Center };

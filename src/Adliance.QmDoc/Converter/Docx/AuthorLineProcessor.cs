@@ -34,18 +34,26 @@ internal static partial class AuthorLineProcessor
 
         foreach (var para in body.Elements<Paragraph>().ToList())
         {
-            if (para.ParagraphProperties?.ParagraphStyleId?.Val?.Value != ThemeStylesProcessor.HeadingStylePrefix + 4) continue;
+            if (para.ParagraphProperties?.ParagraphStyleId?.Val?.Value != ThemeStylesProcessor.HeadingStylePrefix + 4)
+            {
+                continue;
+            }
 
             var text = string.Concat(para.Descendants<Text>().Select(t => t.Text));
             var match = Pattern().Match(text);
-            if (!match.Success) continue;
+            if (!match.Success)
+            {
+                continue;
+            }
 
             var name = match.Groups[1].Value;
             var company = match.Groups[2].Value;
             var email = match.Groups[3].Value;
 
             foreach (var child in para.ChildElements.Where(c => c is not ParagraphProperties).ToList())
+            {
                 child.Remove();
+            }
 
             Format(para);
             para.AppendChild(TextRun(name, bold: true));
@@ -67,14 +75,21 @@ internal static partial class AuthorLineProcessor
     private static Run TextRun(string text, bool bold)
     {
         var run = new Run(new Text(text) { Space = SpaceProcessingModeValues.Preserve });
-        if (bold) run.RunProperties = new RunProperties(new Bold());
+        if (bold)
+        {
+            run.RunProperties = new RunProperties(new Bold());
+        }
+
         return run;
     }
 
     private static OpenXmlElement EmailLink(WordprocessingDocument document, string email)
     {
         var run = TextRun(email, bold: false);
-        if (!Uri.TryCreate("mailto:" + email.Trim(), UriKind.Absolute, out var uri)) return run;
+        if (!Uri.TryCreate("mailto:" + email.Trim(), UriKind.Absolute, out var uri))
+        {
+            return run;
+        }
 
         var relationship = document.MainDocumentPart!.AddHyperlinkRelationship(uri, true);
         return new Hyperlink(run) { Id = relationship.Id };

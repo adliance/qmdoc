@@ -59,7 +59,10 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
             }
         }
 
-        if (failed.Count > 0) throw new InvalidOperationException($"{failed.Count} of {files.Count} files could not be converted: {string.Join(", ", failed)}");
+        if (failed.Count > 0)
+        {
+            throw new InvalidOperationException($"{failed.Count} of {files.Count} files could not be converted: {string.Join(", ", failed)}");
+        }
     }
 
     private async Task ConvertFile(ConverterFile f)
@@ -69,7 +72,10 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
         markdownContext = RunMarkdownProcessors(f, markdownContext);
         Program.WriteLine($"\tMarkdown ({markdownContext.Markdown.Length.Bytes().Humanize(CultureInfo.CurrentCulture)})");
 
-        if (!parameters.Stdout) EnsureTargetDirectory(f);
+        if (!parameters.Stdout)
+        {
+            EnsureTargetDirectory(f);
+        }
 
         var resultingBytes = await Convert(f, markdownContext);
         var destination = parameters.Stdout ? "stdout" : f.TargetAbsolutePath;
@@ -129,8 +135,16 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
         var markdownProcessors = new List<IMarkdownProcessor>();
         PrepareAdditionalProcessors(file, markdownProcessors);
 
-        foreach (var p in markdownProcessors) markdownContext = p.Apply(markdownContext);
-        if (reportErrors) ReportErrors(markdownContext.Errors);
+        foreach (var p in markdownProcessors)
+        {
+            markdownContext = p.Apply(markdownContext);
+        }
+
+        if (reportErrors)
+        {
+            ReportErrors(markdownContext.Errors);
+        }
+
         return markdownContext;
     }
 
@@ -161,7 +175,11 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
         foreach (var step in steps)
         {
             var stepResult = step.Apply(result);
-            if (reportErrors) ReportErrors(stepResult.Errors);
+            if (reportErrors)
+            {
+                ReportErrors(stepResult.Errors);
+            }
+
             result = stepResult.ResultingHtml;
         }
 
@@ -173,7 +191,10 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
 
     private static void ReportErrors(IEnumerable<ProcessorError> errors)
     {
-        foreach (var e in errors) Program.WriteLine($"\t\t {e.ErrorMessage}");
+        foreach (var e in errors)
+        {
+            Program.WriteLine($"\t\t {e.ErrorMessage}");
+        }
     }
 
     /// <summary>
@@ -227,7 +248,11 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
             new TableOfContentsPlaceholder()
         };
 
-        foreach (var p in processors) context = p.Apply(context);
+        foreach (var p in processors)
+        {
+            context = p.Apply(context);
+        }
+
         return context;
     }
 
@@ -250,20 +275,41 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
     private string GetTitle(ConverterFile file, MarkdownProcessorContext context)
     {
         var result = Path.GetFileNameWithoutExtension(file.SourceAbsolutePath);
-        if (!string.IsNullOrWhiteSpace(context.Frontmatter.Title)) result = context.Frontmatter.Title;
-        if (!string.IsNullOrWhiteSpace(parameters.Title)) result = parameters.Title;
+        if (!string.IsNullOrWhiteSpace(context.Frontmatter.Title))
+        {
+            result = context.Frontmatter.Title;
+        }
+
+        if (!string.IsNullOrWhiteSpace(parameters.Title))
+        {
+            result = parameters.Title;
+        }
+
         return result;
     }
 
     protected string GetTheme(MarkdownProcessorContext context)
     {
-        if (!string.IsNullOrWhiteSpace(context.Theme)) return context.Theme;
+        if (!string.IsNullOrWhiteSpace(context.Theme))
+        {
+            return context.Theme;
+        }
 
         context.Theme = options.Theme;
-        if (!string.IsNullOrWhiteSpace(context.Frontmatter.Theme)) context.Theme = context.Frontmatter.Theme;
-        else if (parameters is ThemedConversionParameters themedParameters && !string.IsNullOrWhiteSpace(themedParameters.Theme)) context.Theme = themedParameters.Theme;
+        if (!string.IsNullOrWhiteSpace(context.Frontmatter.Theme))
+        {
+            context.Theme = context.Frontmatter.Theme;
+        }
+        else if (parameters is ThemedConversionParameters themedParameters && !string.IsNullOrWhiteSpace(themedParameters.Theme))
+        {
+            context.Theme = themedParameters.Theme;
+        }
 
-        if (string.IsNullOrWhiteSpace(context.Theme)) context.Theme = ThemeProvider.DefaultTheme;
+        if (string.IsNullOrWhiteSpace(context.Theme))
+        {
+            context.Theme = ThemeProvider.DefaultTheme;
+        }
+
         var resolved = ThemeProvider.Resolve(context.Theme);
         if (resolved == null)
         {
@@ -279,7 +325,10 @@ public abstract partial class Converter(TargetExtension targetExtension, CommonC
     private static void EnsureTargetDirectory(ConverterFile file)
     {
         var targetDirectory = new DirectoryInfo(Path.GetDirectoryName(file.TargetAbsolutePath)!);
-        if (!targetDirectory.Exists) targetDirectory.Create();
+        if (!targetDirectory.Exists)
+        {
+            targetDirectory.Create();
+        }
     }
 
     /// <summary>

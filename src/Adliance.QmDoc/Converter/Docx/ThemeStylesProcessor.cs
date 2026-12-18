@@ -62,7 +62,11 @@ internal static class ThemeStylesProcessor
         };
 
         styles.Headings[0] = TitleStyle;
-        for (var level = 1; level <= 6; level++) styles.Headings[level] = HeadingStylePrefix + level;
+        for (var level = 1; level <= 6; level++)
+        {
+            styles.Headings[level] = HeadingStylePrefix + level;
+        }
+
         return styles;
     }
 
@@ -131,7 +135,9 @@ internal static class ThemeStylesProcessor
 
         styles.AppendChild(new Style(new StyleName { Val = "Default Paragraph Font" }, new UIPriority { Val = 1 }, new SemiHidden(), new UnhideWhenUsed())
         {
-            Type = StyleValues.Character, StyleId = DefaultParagraphFontStyle, Default = true
+            Type = StyleValues.Character,
+            StyleId = DefaultParagraphFontStyle,
+            Default = true
         });
 
         styles.AppendChild(new Style(new StyleName { Val = "Normal Table" }, new UIPriority { Val = 99 }, new SemiHidden(), new UnhideWhenUsed(),
@@ -143,12 +149,16 @@ internal static class ThemeStylesProcessor
                     new BottomMargin { Width = "0", Type = TableWidthUnitValues.Dxa },
                     new TableCellRightMargin { Width = 108, Type = TableWidthValues.Dxa })))
         {
-            Type = StyleValues.Table, StyleId = "TableNormal", Default = true
+            Type = StyleValues.Table,
+            StyleId = "TableNormal",
+            Default = true
         });
 
         styles.AppendChild(new Style(new StyleName { Val = "No List" }, new UIPriority { Val = 99 }, new SemiHidden(), new UnhideWhenUsed())
         {
-            Type = StyleValues.Numbering, StyleId = "NoList", Default = true
+            Type = StyleValues.Numbering,
+            StyleId = "NoList",
+            Default = true
         });
 
         AddHeadingStyles(styles, theme);
@@ -324,13 +334,23 @@ internal static class ThemeStylesProcessor
     {
         var ppr = paragraph.ParagraphProperties ??= new ParagraphProperties();
         var spacing = ppr.SpacingBetweenLines ??= new SpacingBetweenLines();
-        if (before != null) spacing.Before = before;
-        if (after != null) spacing.After = after;
+        if (before != null)
+        {
+            spacing.Before = before;
+        }
+
+        if (after != null)
+        {
+            spacing.After = after;
+        }
     }
 
     private static void AddFonts(Fonts? fonts, DocxTheme theme)
     {
-        if (fonts == null) return;
+        if (fonts == null)
+        {
+            return;
+        }
 
         foreach (var (name, family, pitch) in new[]
                  {
@@ -339,14 +359,21 @@ internal static class ThemeStylesProcessor
                      (theme.CodeFontFamily, FontFamilyValues.Modern, FontPitchValues.Fixed)
                  })
         {
-            if (fonts.Elements<Font>().Any(f => string.Equals(f.Name?.Value, name, StringComparison.OrdinalIgnoreCase))) continue;
+            if (fonts.Elements<Font>().Any(f => string.Equals(f.Name?.Value, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
             fonts.AppendChild(new Font(new FontFamily { Val = family }, new Pitch { Val = pitch }) { Name = name });
         }
     }
 
     private static void ApplySettings(Settings? settings)
     {
-        if (settings == null) return;
+        if (settings == null)
+        {
+            return;
+        }
 
         // the template claims that spelling and grammar have already been checked
         settings.Elements<ProofState>().ToList().ForEach(x => x.Remove());
@@ -355,8 +382,14 @@ internal static class ThemeStylesProcessor
         {
             var autoHyphenation = new AutoHyphenation();
             var defaultTabStop = settings.GetFirstChild<DefaultTabStop>();
-            if (defaultTabStop != null) settings.InsertAfter(autoHyphenation, defaultTabStop);
-            else settings.PrependChild(autoHyphenation);
+            if (defaultTabStop != null)
+            {
+                settings.InsertAfter(autoHyphenation, defaultTabStop);
+            }
+            else
+            {
+                settings.PrependChild(autoHyphenation);
+            }
         }
     }
 
@@ -375,8 +408,14 @@ internal static class ThemeStylesProcessor
         // the page size must follow the header/footer references, footnote/endnote properties and section type
         var previous = sectPr.ChildElements.LastOrDefault(e => e is HeaderReference or FooterReference or FootnoteProperties or EndnoteProperties or SectionType);
         var pageSize = new PageSize { Width = PageWidth, Height = PageHeight };
-        if (previous == null) sectPr.PrependChild(pageSize);
-        else sectPr.InsertAfter(pageSize, previous);
+        if (previous == null)
+        {
+            sectPr.PrependChild(pageSize);
+        }
+        else
+        {
+            sectPr.InsertAfter(pageSize, previous);
+        }
 
         sectPr.InsertAfter(new PageMargin
         {
@@ -405,10 +444,26 @@ internal static class ThemeStylesProcessor
         bool isDefault = false, bool unhideWhenUsed = false)
     {
         var style = new Style(new StyleName { Val = name }) { Type = StyleValues.Paragraph, StyleId = id };
-        if (isDefault) style.Default = true;
-        if (!isDefault) style.AppendChild(new BasedOn { Val = NormalStyle });
-        if (!isDefault) style.AppendChild(new NextParagraphStyle { Val = NormalStyle });
-        if (uiPriority != null) style.AppendChild(new UIPriority { Val = uiPriority });
+        if (isDefault)
+        {
+            style.Default = true;
+        }
+
+        if (!isDefault)
+        {
+            style.AppendChild(new BasedOn { Val = NormalStyle });
+        }
+
+        if (!isDefault)
+        {
+            style.AppendChild(new NextParagraphStyle { Val = NormalStyle });
+        }
+
+        if (uiPriority != null)
+        {
+            style.AppendChild(new UIPriority { Val = uiPriority });
+        }
+
         if (unhideWhenUsed)
         {
             style.AppendChild(new SemiHidden());
@@ -420,8 +475,16 @@ internal static class ThemeStylesProcessor
         var ppr = new StyleParagraphProperties();
         var rpr = new StyleRunProperties();
         configure(ppr, rpr);
-        if (ppr.HasChildren) style.StyleParagraphProperties = ppr;
-        if (rpr.HasChildren) style.StyleRunProperties = rpr;
+        if (ppr.HasChildren)
+        {
+            style.StyleParagraphProperties = ppr;
+        }
+
+        if (rpr.HasChildren)
+        {
+            style.StyleRunProperties = rpr;
+        }
+
         return style;
     }
 
@@ -432,7 +495,8 @@ internal static class ThemeStylesProcessor
     {
         var style = new Style(new StyleName { Val = name }, new BasedOn { Val = DefaultParagraphFontStyle }, new UIPriority { Val = 99 }, new UnhideWhenUsed())
         {
-            Type = StyleValues.Character, StyleId = id
+            Type = StyleValues.Character,
+            StyleId = id
         };
         var rpr = new StyleRunProperties();
         configure(rpr);

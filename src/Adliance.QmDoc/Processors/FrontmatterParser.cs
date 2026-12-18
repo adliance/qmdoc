@@ -75,15 +75,25 @@ public static partial class FrontmatterParser
         }
 
         var sb = new StringBuilder();
-        for (var i = 0; i < block.Lines.Count; i++) sb.AppendLine(block.Lines.Lines[i].ToString());
+        for (var i = 0; i < block.Lines.Count; i++)
+        {
+            sb.AppendLine(block.Lines.Lines[i].ToString());
+        }
+
         var yaml = sb.ToString();
         var markdownAfterFrontmatter = RemoveRestOfLine(markdown[(block.Span.End + 1)..]).TrimStart('\n');
 
         var raw = RawDeserializer.Deserialize<object?>(yaml);
         // only blank lines or comments
-        if (raw == null) return new Frontmatter { MarkdownWithoutFrontmatter = markdownAfterFrontmatter };
+        if (raw == null)
+        {
+            return new Frontmatter { MarkdownWithoutFrontmatter = markdownAfterFrontmatter };
+        }
         // a document that starts with "---\nText\n---" looks like a frontmatter to Markdig, but it's text between two page breaks
-        if (raw is not IDictionary) return new Frontmatter { MarkdownWithoutFrontmatter = markdown };
+        if (raw is not IDictionary)
+        {
+            return new Frontmatter { MarkdownWithoutFrontmatter = markdown };
+        }
 
         var result = Deserializer.Deserialize<Frontmatter>(yaml);
         result.Custom = ParseAllValues(yaml);
@@ -98,7 +108,11 @@ public static partial class FrontmatterParser
     {
         var newline = markdown.IndexOf('\n');
         var restOfLine = newline < 0 ? markdown : markdown[..newline];
-        if (!string.IsNullOrWhiteSpace(restOfLine)) return markdown;
+        if (!string.IsNullOrWhiteSpace(restOfLine))
+        {
+            return markdown;
+        }
+
         return newline < 0 ? "" : markdown[(newline + 1)..];
     }
 
@@ -109,7 +123,11 @@ public static partial class FrontmatterParser
 
         foreach (var (key, value) in raw)
         {
-            if (value is IEnumerable && value is not string) continue; // skip lists/nested mappings, only scalars are supported as placeholders
+            if (value is IEnumerable && value is not string)
+            {
+                continue; // skip lists/nested mappings, only scalars are supported as placeholders
+            }
+
             result[key] = value?.ToString() ?? ""; // empty values (eg. "watermark:") are deserialized as null
         }
 

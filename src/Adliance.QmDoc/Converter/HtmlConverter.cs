@@ -13,7 +13,11 @@ public class HtmlConverter(ThemedConversionParameters parameters, Options.Option
 {
     protected override async Task<byte[]> Convert(ConverterFile file, MarkdownProcessorContext markdownContext)
     {
-        if (saveMarkdown) await SaveMarkdown(file, markdownContext);
+        if (saveMarkdown)
+        {
+            await SaveMarkdown(file, markdownContext);
+        }
+
         var html = RunHtmlProcessors(file, markdownContext);
         return Encoding.UTF8.GetBytes(html);
     }

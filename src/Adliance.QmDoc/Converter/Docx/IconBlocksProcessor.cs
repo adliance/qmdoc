@@ -74,7 +74,10 @@ internal static partial class IconBlocksProcessor
             var fullText = string.Concat(para.Descendants<Text>().Select(t => t.Text));
 
             var match = PrefixRegex().Match(fullText);
-            if (!match.Success) continue;
+            if (!match.Success)
+            {
+                continue;
+            }
 
             StripLeadingText(para, match.Length);
             var kind = match.Groups["type"].Value switch
@@ -84,8 +87,14 @@ internal static partial class IconBlocksProcessor
                 _ => CalloutKind.Warning
             };
 
-            if (para.ParagraphProperties?.NumberingProperties != null) AddListIcon(para, kind, theme);
-            else Callout.Apply(para, kind, theme);
+            if (para.ParagraphProperties?.NumberingProperties != null)
+            {
+                AddListIcon(para, kind, theme);
+            }
+            else
+            {
+                Callout.Apply(para, kind, theme);
+            }
         }
     }
 
@@ -99,8 +108,14 @@ internal static partial class IconBlocksProcessor
             new Text("● ") { Space = DocumentFormat.OpenXml.SpaceProcessingModeValues.Preserve });
 
         var firstRun = para.Elements<Run>().FirstOrDefault();
-        if (firstRun != null) para.InsertBefore(icon, firstRun);
-        else para.AppendChild(icon);
+        if (firstRun != null)
+        {
+            para.InsertBefore(icon, firstRun);
+        }
+        else
+        {
+            para.AppendChild(icon);
+        }
     }
 
     private static void StripLeadingText(Paragraph para, int charCount)
@@ -108,7 +123,11 @@ internal static partial class IconBlocksProcessor
         var remaining = charCount;
         foreach (var text in para.Descendants<Text>())
         {
-            if (remaining <= 0) break;
+            if (remaining <= 0)
+            {
+                break;
+            }
+
             if (text.Text.Length <= remaining)
             {
                 remaining -= text.Text.Length;

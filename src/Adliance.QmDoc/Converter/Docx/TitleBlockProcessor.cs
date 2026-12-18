@@ -16,7 +16,10 @@ internal static class TitleBlockProcessor
         var properties = new ParagraphProperties(new ParagraphStyleId { Val = ThemeStylesProcessor.TitleStyle });
 
         // CSS: no space between the title and the author line directly below it
-        if (body.FirstChild is Paragraph first && authorParagraphs.Contains(first)) properties.SpacingBetweenLines = new SpacingBetweenLines { After = "0" };
+        if (body.FirstChild is Paragraph first && authorParagraphs.Contains(first))
+        {
+            properties.SpacingBetweenLines = new SpacingBetweenLines { After = "0" };
+        }
 
         body.PrependChild(new Paragraph(properties, new Run(new Text(title) { Space = SpaceProcessingModeValues.Preserve })));
     }

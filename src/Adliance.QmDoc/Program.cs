@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading.Tasks;
 using Adliance.QmDoc.Converter;
 using Adliance.QmDoc.Converter.Docx;
 using Adliance.QmDoc.Options;
@@ -51,7 +50,11 @@ public class Program
             {
                 try
                 {
-                    if (p.Stdout) throw new InvalidOperationException("--stdout only works for commands that create a single file (pdf, html, docx).");
+                    if (p.Stdout)
+                    {
+                        throw new InvalidOperationException("--stdout only works for commands that create a single file (pdf, html, docx).");
+                    }
+
                     var options = OptionsProvider.LoadOptions();
                     var htmlConverter = new HtmlConverter(p, options);
                     var pdfConverter = new PdfConverter(p, options);
@@ -69,7 +72,11 @@ public class Program
             {
                 try
                 {
-                    if (p.Stdout) throw new InvalidOperationException("--stdout only works for commands that create a single file (pdf, html, docx).");
+                    if (p.Stdout)
+                    {
+                        throw new InvalidOperationException("--stdout only works for commands that create a single file (pdf, html, docx).");
+                    }
+
                     var options = OptionsProvider.LoadOptions();
                     var htmlConverter = new HtmlConverter(p, options, saveMarkdown: true);
                     var pdfConverter = new PdfConverter(p, options);
@@ -138,7 +145,10 @@ public class Program
     /// </summary>
     private static void PrepareStandardStreams(CommonConversionParameters parameters)
     {
-        if (parameters.Stdout) Console.SetOut(Console.Error);
+        if (parameters.Stdout)
+        {
+            Console.SetOut(Console.Error);
+        }
     }
 
     /// <summary>
@@ -146,10 +156,21 @@ public class Program
     /// </summary>
     private static void ShareStandardInput(CommonConversionParameters parameters, params Converter.Converter[] converters)
     {
-        if (!parameters.Stdin) return;
+        if (!parameters.Stdin)
+        {
+            return;
+        }
+
         string markdown;
-        using (var reader = converters[0].OpenStandardInput()) markdown = reader.ReadToEnd();
-        foreach (var converter in converters) converter.OpenStandardInput = () => new StringReader(markdown);
+        using (var reader = converters[0].OpenStandardInput())
+        {
+            markdown = reader.ReadToEnd();
+        }
+
+        foreach (var converter in converters)
+        {
+            converter.OpenStandardInput = () => new StringReader(markdown);
+        }
     }
 
     /// <summary>
@@ -160,7 +181,10 @@ public class Program
         var messages = new List<string>();
         for (var e = ex; e != null; e = e.InnerException)
         {
-            if (!messages.Contains(e.Message)) messages.Add(e.Message);
+            if (!messages.Contains(e.Message))
+            {
+                messages.Add(e.Message);
+            }
         }
 
         return string.Join(" ", messages);
@@ -168,7 +192,11 @@ public class Program
 
     public static void Exit(int code, string? message = null)
     {
-        if (!string.IsNullOrWhiteSpace(message)) WriteLine(message);
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            WriteLine(message);
+        }
+
         Environment.Exit(code);
     }
 

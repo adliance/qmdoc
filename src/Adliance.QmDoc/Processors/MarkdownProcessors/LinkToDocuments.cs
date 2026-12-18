@@ -58,7 +58,10 @@ public partial class LinkToDocuments(string baseDirectory, string filePath) : IM
         var markdown = markdownContext.Markdown;
         markdownContext.Markdown = DocumentCodeRegex().Replace(markdown, m =>
         {
-            if (Skip(markdown, m, codeSpans)) return m.Value;
+            if (Skip(markdown, m, codeSpans))
+            {
+                return m.Value;
+            }
 
             var code = m.Groups[1].Value;
             bool StartsWithCode(string x) => Path.GetFileName(x).StartsWith(code, true, CultureInfo.InvariantCulture);
@@ -90,10 +93,16 @@ public partial class LinkToDocuments(string baseDirectory, string filePath) : IM
         List<string>? filesAround = null;
         markdownContext.Markdown = FileNameRegex().Replace(markdown, m =>
         {
-            if (Skip(markdown, m, codeSpans)) return m.Value;
+            if (Skip(markdown, m, codeSpans))
+            {
+                return m.Value;
+            }
 
             var linkedFileName = Uri.UnescapeDataString(m.Groups[1].Value);
-            if (linkedFileName.Contains('@', StringComparison.OrdinalIgnoreCase)) return m.Value; // e-mail addresses
+            if (linkedFileName.Contains('@', StringComparison.OrdinalIgnoreCase))
+            {
+                return m.Value; // e-mail addresses
+            }
 
             var matchingFile = new FileInfo(Path.Combine(DocumentDirectory, linkedFileName));
             if (!matchingFile.Exists)
@@ -103,7 +112,10 @@ public partial class LinkToDocuments(string baseDirectory, string filePath) : IM
                 filesAround ??= FindFiles(Path.GetDirectoryName(baseDirectory) ?? baseDirectory, "*.md");
                 var matchingFilePath = filesAround
                     .FirstOrDefault(x => Path.GetFileName(x).Equals(linkedFileName, StringComparison.OrdinalIgnoreCase));
-                if (matchingFilePath != null) matchingFile = new FileInfo(matchingFilePath);
+                if (matchingFilePath != null)
+                {
+                    matchingFile = new FileInfo(matchingFilePath);
+                }
             }
 
             if (!matchingFile.Exists)
@@ -123,7 +135,10 @@ public partial class LinkToDocuments(string baseDirectory, string filePath) : IM
     private string Link(MarkdownProcessorContext markdownContext, string linkedFilePath)
     {
         var relativeFilePath = Path.GetRelativePath(DocumentDirectory, linkedFilePath).Replace('\\', '/');
-        if (Path.GetExtension(relativeFilePath).Equals(".md", StringComparison.OrdinalIgnoreCase)) relativeFilePath = Path.ChangeExtension(relativeFilePath, ".html");
+        if (Path.GetExtension(relativeFilePath).Equals(".md", StringComparison.OrdinalIgnoreCase))
+        {
+            relativeFilePath = Path.ChangeExtension(relativeFilePath, ".html");
+        }
 
         var linkedDocument = new LinkedDocument(relativeFilePath.Replace(" ", "%20"), Path.GetFileNameWithoutExtension(linkedFilePath));
         markdownContext.LinkedDocuments.Add(linkedDocument);

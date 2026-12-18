@@ -51,8 +51,14 @@ public sealed class Unit : IEquatable<Unit>
         foreach (var (symbol, exponent) in other._exponents)
         {
             var newExponent = result.GetValueOrDefault(symbol) + sign * exponent;
-            if (newExponent == 0) result.Remove(symbol);
-            else result[symbol] = newExponent;
+            if (newExponent == 0)
+            {
+                result.Remove(symbol);
+            }
+            else
+            {
+                result[symbol] = newExponent;
+            }
         }
 
         return new Unit(result);
@@ -65,12 +71,18 @@ public sealed class Unit : IEquatable<Unit>
     public Unit PreferCurrency()
     {
         var currencies = _exponents.Where(x => CurrencySymbols.Contains(x.Key)).ToList();
-        if (currencies.Count != 1 || currencies[0].Value != 1) return this;
+        if (currencies.Count != 1 || currencies[0].Value != 1)
+        {
+            return this;
+        }
 
         var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
         foreach (var (symbol, exponent) in _exponents)
         {
-            if (CurrencySymbols.Contains(symbol) || exponent < 0) result[symbol] = exponent;
+            if (CurrencySymbols.Contains(symbol) || exponent < 0)
+            {
+                result[symbol] = exponent;
+            }
         }
 
         return new Unit(result);
@@ -84,21 +96,36 @@ public sealed class Unit : IEquatable<Unit>
         var denominator = ordered.Where(x => x.Value < 0).Select(x => FormatSymbol(x.Key, -x.Value)).ToList();
 
         var result = numerator.Count > 0 ? string.Join("·", numerator) : (denominator.Count > 0 ? "1" : "");
-        if (denominator.Count == 1) result += "/" + denominator[0];
-        else if (denominator.Count > 1) result += "/(" + string.Join("·", denominator) + ")";
+        if (denominator.Count == 1)
+        {
+            result += "/" + denominator[0];
+        }
+        else if (denominator.Count > 1)
+        {
+            result += "/(" + string.Join("·", denominator) + ")";
+        }
+
         return result;
     }
 
     private static string FormatSymbol(string symbol, int exponent)
     {
-        if (exponent == 1) return symbol;
+        if (exponent == 1)
+        {
+            return symbol;
+        }
+
         const string superscripts = "⁰¹²³⁴⁵⁶⁷⁸⁹";
         return symbol + string.Concat(exponent.ToString(System.Globalization.CultureInfo.InvariantCulture).Select(c => superscripts[c - '0']));
     }
 
     public bool Equals(Unit? other)
     {
-        if (other is null) return false;
+        if (other is null)
+        {
+            return false;
+        }
+
         return _exponents.Count == other._exponents.Count && _exponents.All(x => other._exponents.TryGetValue(x.Key, out var e) && e == x.Value);
     }
 

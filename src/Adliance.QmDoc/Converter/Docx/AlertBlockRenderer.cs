@@ -22,7 +22,11 @@ internal sealed class AlertBlockRenderer(DocxRenderContext context) : DocxObject
         foreach (var element in container.ChildElements.ToList())
         {
             element.Remove();
-            if (element is Paragraph paragraph) Callout.Apply(paragraph, kind, context.Theme);
+            if (element is Paragraph paragraph)
+            {
+                Callout.Apply(paragraph, kind, context.Theme);
+            }
+
             DocxRenderContext.WriteBlock(renderer, element);
         }
     }

@@ -41,7 +41,11 @@ internal sealed class FigureRenderer(DocxRenderContext context) : DocxObjectRend
         }
 
         tableProperties.AppendChild(new TableWidth { Width = "0", Type = TableWidthUnitValues.Auto });
-        if (floating == null) tableProperties.AppendChild(new TableJustification { Val = TableRowAlignmentValues.Center });
+        if (floating == null)
+        {
+            tableProperties.AppendChild(new TableJustification { Val = TableRowAlignmentValues.Center });
+        }
+
         tableProperties.AppendChild(new TableBorders(
             new TopBorder { Val = BorderValues.Single, Size = borderSize, Space = 0, Color = theme.FigureBorderColor },
             new LeftBorder { Val = BorderValues.Single, Size = borderSize, Space = 0, Color = theme.FigureBorderColor },
@@ -67,8 +71,14 @@ internal sealed class FigureRenderer(DocxRenderContext context) : DocxObjectRend
         {
             foreach (var block in figure)
             {
-                if (block is FigureCaption caption) WriteCaption(renderer, caption);
-                else renderer.Write(block);
+                if (block is FigureCaption caption)
+                {
+                    WriteCaption(renderer, caption);
+                }
+                else
+                {
+                    renderer.Write(block);
+                }
             }
         });
         context.PopMaxImageWidth();
@@ -77,16 +87,27 @@ internal sealed class FigureRenderer(DocxRenderContext context) : DocxObjectRend
         {
             var pPr = paragraph.ParagraphProperties ??= new ParagraphProperties();
             pPr.KeepNext = new KeepNext();
-            if (pPr.ParagraphStyleId?.Val?.Value == ThemeStylesProcessor.CaptionStyle) continue;
+            if (pPr.ParagraphStyleId?.Val?.Value == ThemeStylesProcessor.CaptionStyle)
+            {
+                continue;
+            }
+
             pPr.SpacingBetweenLines = new SpacingBetweenLines { Before = "0", After = "0" };
             pPr.Justification = new Justification { Val = JustificationValues.Center };
         }
 
-        if (!cell.Elements<Paragraph>().Any()) cell.AppendChild(new Paragraph());
-        var lastParagraph = cell.Elements<Paragraph>().Last();
-        if (lastParagraph.ParagraphProperties != null) lastParagraph.ParagraphProperties.KeepNext = null; // null for an empty figure
+        if (!cell.Elements<Paragraph>().Any())
+        {
+            cell.AppendChild(new Paragraph());
+        }
 
-        if (floating == null) DocxRenderContext.WriteBlock(renderer, TableRenderer.SpacerParagraph(theme.ToTwips(theme.MarginBasePx * 2)));
+        var lastParagraph = cell.Elements<Paragraph>().Last();
+        lastParagraph.ParagraphProperties?.KeepNext = null; // null for an empty figure
+
+        if (floating == null)
+        {
+            DocxRenderContext.WriteBlock(renderer, TableRenderer.SpacerParagraph(theme.ToTwips(theme.MarginBasePx * 2)));
+        }
     }
 
     private void WriteCaption(DocxDocumentRenderer renderer, FigureCaption caption)
@@ -103,6 +124,6 @@ internal sealed class FigureRenderer(DocxRenderContext context) : DocxObjectRend
     private static void TrimTrailingWhitespace(OpenXmlElement paragraph)
     {
         var last = paragraph.Descendants<Text>().LastOrDefault();
-        if (last != null) last.Text = last.Text.TrimEnd();
+        last?.Text = last.Text.TrimEnd();
     }
 }

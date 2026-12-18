@@ -38,7 +38,11 @@ public static class ThemeProvider
     /// </summary>
     public static string? Resolve(string? theme)
     {
-        if (string.IsNullOrWhiteSpace(theme)) return null;
+        if (string.IsNullOrWhiteSpace(theme))
+        {
+            return null;
+        }
+
         var themes = AvailableThemes();
         return themes.FirstOrDefault(t => string.Equals(t, theme, StringComparison.Ordinal))
                ?? themes.FirstOrDefault(t => string.Equals(t, theme, StringComparison.OrdinalIgnoreCase));
@@ -81,13 +85,20 @@ public static class ThemeProvider
     private static string? GetAllCssFromFilesystem(string theme)
     {
         var themeDir = Path.Combine(OptionsProvider.DataDirectory, "themes", theme);
-        if (!Directory.Exists(themeDir)) return null;
+        if (!Directory.Exists(themeDir))
+        {
+            return null;
+        }
 
         var cssFiles = Directory.GetFiles(themeDir, "*.css")
             .OrderBy(Path.GetFileName)
             .ToList();
 
-        if (cssFiles.Count == 0) return null;
+        if (cssFiles.Count == 0)
+        {
+            return null;
+        }
+
         return string.Concat(cssFiles.Select(File.ReadAllText));
     }
 
@@ -101,13 +112,20 @@ public static class ThemeProvider
             .Order()
             .ToList();
 
-        if (cssResources.Count == 0) return null;
+        if (cssResources.Count == 0)
+        {
+            return null;
+        }
 
         var sb = new StringBuilder();
         foreach (var resourceName in cssResources)
         {
             var stream = typeof(ThemeProvider).Assembly.GetManifestResourceStream(resourceName);
-            if (stream == null) continue;
+            if (stream == null)
+            {
+                continue;
+            }
+
             using var sr = new StreamReader(stream);
             sb.Append(sr.ReadToEnd());
         }
@@ -117,10 +135,18 @@ public static class ThemeProvider
 
     private static string? GetEmbeddedContentExact(string theme, string fileName)
     {
-        if (Regex.IsMatch(theme, "^\\d")) theme = "_" + theme;
+        if (Regex.IsMatch(theme, "^\\d"))
+        {
+            theme = "_" + theme;
+        }
+
         var name = "Adliance.QmDoc.Themes." + theme + "." + fileName;
         var stream = typeof(ThemeProvider).Assembly.GetManifestResourceStream(name);
-        if (stream == null) return null;
+        if (stream == null)
+        {
+            return null;
+        }
+
         using var sr = new StreamReader(stream);
         return sr.ReadToEnd();
     }

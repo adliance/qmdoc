@@ -18,7 +18,10 @@ internal sealed class FootnoteLinkRenderer(DocxRenderContext context) : DocxObje
 {
     protected override void WriteObject(DocxDocumentRenderer renderer, FootnoteLink link)
     {
-        if (link.IsBackLink) return;
+        if (link.IsBackLink)
+        {
+            return;
+        }
 
         var runProperties = new RunProperties(new RunStyle { Val = ThemeStylesProcessor.EndnoteReferenceStyle });
         var order = link.Footnote.Order;
@@ -43,7 +46,10 @@ internal sealed class FootnoteGroupRenderer(DocxRenderContext context) : Markdow
         var mainPart = renderer.Document.MainDocumentPart!;
         foreach (var footnote in group.OfType<MdFootnote>().OrderBy(f => f.Order))
         {
-            if (!context.ReferencedFootnotes.Contains(footnote.Order)) continue;
+            if (!context.ReferencedFootnotes.Contains(footnote.Order))
+            {
+                continue;
+            }
 
             var endnotesPart = GetOrCreateEndnotesPart(renderer.Document);
             var endnote = new Endnote { Id = footnote.Order };
@@ -51,7 +57,11 @@ internal sealed class FootnoteGroupRenderer(DocxRenderContext context) : Markdow
 
             DocxRenderContext.RenderInto(renderer, endnote, () => renderer.WriteChildren(footnote));
 
-            if (!endnote.Elements<Paragraph>().Any()) endnote.AppendChild(new Paragraph());
+            if (!endnote.Elements<Paragraph>().Any())
+            {
+                endnote.AppendChild(new Paragraph());
+            }
+
             foreach (var paragraph in endnote.Elements<Paragraph>())
             {
                 var pPr = paragraph.ParagraphProperties ??= new ParagraphProperties();
@@ -70,7 +80,10 @@ internal sealed class FootnoteGroupRenderer(DocxRenderContext context) : Markdow
     private static EndnotesPart GetOrCreateEndnotesPart(WordprocessingDocument document)
     {
         var mainPart = document.MainDocumentPart!;
-        if (mainPart.EndnotesPart != null) return mainPart.EndnotesPart;
+        if (mainPart.EndnotesPart != null)
+        {
+            return mainPart.EndnotesPart;
+        }
 
         var part = mainPart.AddNewPart<EndnotesPart>();
         part.Endnotes = new Endnotes(
@@ -90,8 +103,14 @@ internal sealed class FootnoteGroupRenderer(DocxRenderContext context) : Markdow
             var next = settings.ChildElements.FirstOrDefault(e => e is Compatibility or DocumentVariables or Rsids or AttachedSchema or ThemeFontLanguages
                 or ColorSchemeMapping or DoNotIncludeSubdocsInStats or DoNotAutoCompressPictures or ForceUpgrade or Captions or ReadModeInkLockDown
                 or DecimalSymbol or ListSeparator || e.NamespaceUri != settings.NamespaceUri);
-            if (next != null) settings.InsertBefore(properties, next);
-            else settings.AppendChild(properties);
+            if (next != null)
+            {
+                settings.InsertBefore(properties, next);
+            }
+            else
+            {
+                settings.AppendChild(properties);
+            }
         }
 
         return part;
@@ -108,7 +127,10 @@ internal sealed class FootnoteGroupRenderer(DocxRenderContext context) : Markdow
         foreach (var hyperlink in endnote.Descendants<Hyperlink>().Where(h => h.Id?.Value != null))
         {
             var relationship = mainPart.HyperlinkRelationships.FirstOrDefault(r => r.Id == hyperlink.Id!.Value);
-            if (relationship == null) continue;
+            if (relationship == null)
+            {
+                continue;
+            }
 
             var moved = endnotesPart.AddHyperlinkRelationship(relationship.Uri, relationship.IsExternal);
             mainPart.DeleteReferenceRelationship(relationship);

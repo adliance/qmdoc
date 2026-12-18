@@ -105,7 +105,10 @@ internal sealed partial class DocxTheme
 
     private string? Resolve(string name, int depth = 0)
     {
-        if (depth > 10 || !_variables.TryGetValue(name, out var value)) return null;
+        if (depth > 10 || !_variables.TryGetValue(name, out var value))
+        {
+            return null;
+        }
 
         var reference = VarRegex().Match(value);
         return reference.Success ? Resolve(reference.Groups["name"].Value, depth + 1) ?? (string.IsNullOrWhiteSpace(reference.Groups["fallback"].Value) ? null : reference.Groups["fallback"].Value.Trim()) : value;
@@ -116,14 +119,22 @@ internal sealed partial class DocxTheme
     private string Font(string name, string fallback)
     {
         var value = Resolve(name);
-        if (string.IsNullOrWhiteSpace(value)) return fallback;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
         return value.Split(',')[0].Trim().Trim('\'', '"');
     }
 
     private double Pixels(string name, double fallback)
     {
         var value = Resolve(name);
-        if (value == null) return fallback;
+        if (value == null)
+        {
+            return fallback;
+        }
+
         var match = PixelRegex().Match(value);
         return match.Success ? double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : fallback;
     }
@@ -134,7 +145,11 @@ internal sealed partial class DocxTheme
     /// </summary>
     public static string? ParseColor(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
         value = value.Trim().ToLowerInvariant();
 
         switch (value)
@@ -146,16 +161,26 @@ internal sealed partial class DocxTheme
         if (value.StartsWith('#'))
         {
             var hex = value[1..];
-            if (hex.Length == 3) hex = string.Concat(hex.Select(c => $"{c}{c}"));
+            if (hex.Length == 3)
+            {
+                hex = string.Concat(hex.Select(c => $"{c}{c}"));
+            }
+
             return hex.Length == 6 && hex.All(Uri.IsHexDigit) ? hex.ToUpperInvariant() : null;
         }
 
         var rgb = RgbRegex().Match(value);
-        if (!rgb.Success) return null;
+        if (!rgb.Success)
+        {
+            return null;
+        }
 
         var parts = rgb.Groups[1].Value.Split([',', ' ', '/'], StringSplitOptions.RemoveEmptyEntries)
             .Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
-        if (parts.Length < 3) return null;
+        if (parts.Length < 3)
+        {
+            return null;
+        }
 
         var alpha = parts.Length > 3 ? Math.Clamp(parts[3], 0, 1) : 1;
         return ToHex(parts[0] * alpha + 255 * (1 - alpha), parts[1] * alpha + 255 * (1 - alpha), parts[2] * alpha + 255 * (1 - alpha));

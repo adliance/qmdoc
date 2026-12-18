@@ -18,7 +18,10 @@ public class AuthorLine(string? author) : IHtmlProcessor
 
         foreach (Match? match in Regex.Matches(html, @"<h4.*?>(.*?) \| (.*?) \| (.*?)</h4>", RegexOptions.Multiline | RegexOptions.IgnoreCase))
         {
-            if (match == null) continue;
+            if (match == null)
+            {
+                continue;
+            }
 
             var authorSnippet = $"<div class=\"document-author\">" +
                                 $"<span class=\"name\">{match.Groups[1].Value}</span>, <span class=\"company\">{match.Groups[2].Value}</span><br />" +

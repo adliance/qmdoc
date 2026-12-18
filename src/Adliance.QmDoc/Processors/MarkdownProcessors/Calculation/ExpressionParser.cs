@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -48,17 +47,27 @@ public sealed partial class ExpressionParser
 
     public static Quantity Evaluate(string formula, CultureInfo culture, ReferenceResolver? resolveReference, NameResolver? resolveName)
     {
-        if (formula.Contains("{{")) throw new CalculationException("The formula contains a placeholder that could not be replaced.");
+        if (formula.Contains("{{"))
+        {
+            throw new CalculationException("The formula contains a placeholder that could not be replaced.");
+        }
 
         var parser = new ExpressionParser(formula, culture, resolveReference, resolveName);
         parser.SkipWhitespace();
-        if (parser.AtEnd) throw new CalculationException("The formula is empty.");
+        if (parser.AtEnd)
+        {
+            throw new CalculationException("The formula is empty.");
+        }
 
         try
         {
             var result = parser.ParseExpression();
             parser.SkipWhitespace();
-            if (!parser.AtEnd) throw parser.Unexpected();
+            if (!parser.AtEnd)
+            {
+                throw parser.Unexpected();
+            }
+
             return result;
         }
         catch (OverflowException)
@@ -78,12 +87,20 @@ public sealed partial class ExpressionParser
         {
             parser.SkipWhitespace();
             var negative = parser.TryConsume('-') || parser.TryConsume('−');
-            if (!negative) parser.TryConsume('+');
+            if (!negative)
+            {
+                parser.TryConsume('+');
+            }
+
             parser.SkipWhitespace();
 
             var result = parser.ParseNumberWithUnit();
             parser.SkipWhitespace();
-            if (!parser.AtEnd) throw parser.Unexpected();
+            if (!parser.AtEnd)
+            {
+                throw parser.Unexpected();
+            }
+
             return negative ? result.Negate() : result;
         }
         catch (CalculationException)
@@ -101,9 +118,18 @@ public sealed partial class ExpressionParser
         while (true)
         {
             SkipWhitespace();
-            if (TryConsume('+')) result = result.Add(ParseTerm());
-            else if (TryConsume('-') || TryConsume('−')) result = result.Subtract(ParseTerm());
-            else return result;
+            if (TryConsume('+'))
+            {
+                result = result.Add(ParseTerm());
+            }
+            else if (TryConsume('-') || TryConsume('−'))
+            {
+                result = result.Subtract(ParseTerm());
+            }
+            else
+            {
+                return result;
+            }
         }
     }
 
@@ -113,42 +139,82 @@ public sealed partial class ExpressionParser
         while (true)
         {
             SkipWhitespace();
-            if (TryConsume('*') || TryConsume('×') || TryConsume('·')) result = result.Multiply(ParseUnary());
-            else if (TryConsume('/') || TryConsume('÷')) result = result.Divide(ParseUnary());
-            else return result;
+            if (TryConsume('*') || TryConsume('×') || TryConsume('·'))
+            {
+                result = result.Multiply(ParseUnary());
+            }
+            else if (TryConsume('/') || TryConsume('÷'))
+            {
+                result = result.Divide(ParseUnary());
+            }
+            else
+            {
+                return result;
+            }
         }
     }
 
     private Quantity ParseUnary()
     {
         SkipWhitespace();
-        if (TryConsume('-') || TryConsume('−')) return ParseUnary().Negate();
-        if (TryConsume('+')) return ParseUnary();
+        if (TryConsume('-') || TryConsume('−'))
+        {
+            return ParseUnary().Negate();
+        }
+
+        if (TryConsume('+'))
+        {
+            return ParseUnary();
+        }
+
         return ParsePrimary();
     }
 
     private Quantity ParsePrimary()
     {
         SkipWhitespace();
-        if (AtEnd) throw Unexpected();
+        if (AtEnd)
+        {
+            throw Unexpected();
+        }
 
         if (TryConsume('('))
         {
             var result = ParseExpression();
             SkipWhitespace();
-            if (!TryConsume(')')) throw AtEnd ? new CalculationException("A closing bracket \")\" is missing.") : Unexpected();
+            if (!TryConsume(')'))
+            {
+                throw AtEnd ? new CalculationException("A closing bracket \")\" is missing.") : Unexpected();
+            }
+
             return result;
         }
 
-        if (Current == '[') return ParseReference();
-        if (char.IsAsciiDigit(Current) || Unit.CurrencySymbolChars.Contains(Current)) return ParseNumberWithUnit();
+        if (Current == '[')
+        {
+            return ParseReference();
+        }
+
+        if (char.IsAsciiDigit(Current) || Unit.CurrencySymbolChars.Contains(Current))
+        {
+            return ParseNumberWithUnit();
+        }
+
         if (char.IsLetter(Current) || Current == '_')
         {
             // units are only allowed directly after a number, so a name here is a reference to eg. a frontmatter value
             var start = _position;
-            while (!AtEnd && (char.IsLetterOrDigit(Current) || Current == '_')) _position++;
+            while (!AtEnd && (char.IsLetterOrDigit(Current) || Current == '_'))
+            {
+                _position++;
+            }
+
             var name = _text[start.._position];
-            if (_resolveName == null) throw new CalculationException($"Names like \"{name}\" cannot be used here.");
+            if (_resolveName == null)
+            {
+                throw new CalculationException($"Names like \"{name}\" cannot be used here.");
+            }
+
             return _resolveName(name);
         }
 
@@ -159,7 +225,10 @@ public sealed partial class ExpressionParser
     {
         _position++; // [
         var end = _text.IndexOf(']', _position);
-        if (end < 0) throw new CalculationException("A closing bracket \"]\" is missing.");
+        if (end < 0)
+        {
+            throw new CalculationException("A closing bracket \"]\" is missing.");
+        }
 
         var reference = _text[_position..end];
         _position = end + 1;
@@ -167,8 +236,16 @@ public sealed partial class ExpressionParser
         var colon = reference.IndexOf(':', StringComparison.Ordinal);
         var column = (colon < 0 ? reference : reference[..colon]).Trim();
         var row = colon < 0 ? null : reference[(colon + 1)..].Trim();
-        if (column.Length == 0 || row is { Length: 0 }) throw new CalculationException($"\"[{reference}]\" is not a valid reference.");
-        if (_resolveReference == null) throw new CalculationException($"References like \"[{reference}]\" only work inside tables.");
+        if (column.Length == 0 || row is { Length: 0 })
+        {
+            throw new CalculationException($"\"[{reference}]\" is not a valid reference.");
+        }
+
+        if (_resolveReference == null)
+        {
+            throw new CalculationException($"References like \"[{reference}]\" only work inside tables.");
+        }
+
         return _resolveReference(column, row);
     }
 
@@ -184,7 +261,11 @@ public sealed partial class ExpressionParser
             var whitespaceStart = _position;
             SkipWhitespace();
             var space = _position > whitespaceStart;
-            if (AtEnd || !char.IsAsciiDigit(Current)) throw Unexpected();
+            if (AtEnd || !char.IsAsciiDigit(Current))
+            {
+                throw Unexpected();
+            }
+
             var (prefixedValue, prefixedDecimals, prefixedDash) = ParseNumber();
             return new Quantity(prefixedValue, Unit.Of(symbol), prefixedDecimals, new UnitStyle(space, true, prefixedDash));
         }
@@ -194,7 +275,10 @@ public sealed partial class ExpressionParser
         SkipWhitespace();
         var spaceBetween = _position > beforeUnit;
 
-        if (TryConsume('%')) return new Quantity(value / 100, Unit.None, decimals, default);
+        if (TryConsume('%'))
+        {
+            return new Quantity(value / 100, Unit.None, decimals, default);
+        }
 
         var numerator = TryParseUnitSymbol();
         if (numerator == null)
@@ -227,7 +311,11 @@ public sealed partial class ExpressionParser
     /// </summary>
     private static string NormalizeUnitSymbol(string symbol, ref decimal value)
     {
-        if (!symbol.Equals(MinutesUnit, StringComparison.Ordinal)) return symbol;
+        if (!symbol.Equals(MinutesUnit, StringComparison.Ordinal))
+        {
+            return symbol;
+        }
+
         value /= 60;
         return HoursUnit;
     }
@@ -236,11 +324,22 @@ public sealed partial class ExpressionParser
 
     private string? TryParseUnitSymbol()
     {
-        if (AtEnd || !IsUnitStart(Current)) return null;
-        if (Unit.CurrencySymbolChars.Contains(Current)) return _text[_position++].ToString();
+        if (AtEnd || !IsUnitStart(Current))
+        {
+            return null;
+        }
+
+        if (Unit.CurrencySymbolChars.Contains(Current))
+        {
+            return _text[_position++].ToString();
+        }
 
         var start = _position;
-        while (!AtEnd && char.IsLetter(Current)) _position++;
+        while (!AtEnd && char.IsLetter(Current))
+        {
+            _position++;
+        }
+
         return _text[start.._position];
     }
 
@@ -252,8 +351,15 @@ public sealed partial class ExpressionParser
     private (decimal Value, int Decimals, bool DashForNoCents) ParseNumber()
     {
         var number = new StringBuilder();
-        if (ReadDigits(number) == 0) throw Unexpected();
-        while (TryConsumeGroupSeparator()) ReadDigits(number);
+        if (ReadDigits(number) == 0)
+        {
+            throw Unexpected();
+        }
+
+        while (TryConsumeGroupSeparator())
+        {
+            ReadDigits(number);
+        }
 
         var decimals = 0;
         var dashForNoCents = false;
@@ -275,7 +381,11 @@ public sealed partial class ExpressionParser
             }
         }
 
-        if (!decimal.TryParse(number.ToString(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)) throw new CalculationException($"The number \"{number}\" is too large.");
+        if (!decimal.TryParse(number.ToString(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+        {
+            throw new CalculationException($"The number \"{number}\" is too large.");
+        }
+
         return (value, Math.Min(decimals, MaxDecimals), dashForNoCents);
     }
 
@@ -285,14 +395,25 @@ public sealed partial class ExpressionParser
     /// </summary>
     private bool IsFollowedByOperand(int position)
     {
-        while (position < _text.Length && char.IsWhiteSpace(_text[position])) position++;
-        if (position >= _text.Length) return false;
+        while (position < _text.Length && char.IsWhiteSpace(_text[position]))
+        {
+            position++;
+        }
+
+        if (position >= _text.Length)
+        {
+            return false;
+        }
 
         var c = _text[position];
         if (char.IsLetter(c) || c == '_')
         {
             var end = position;
-            while (end < _text.Length && (char.IsLetterOrDigit(_text[end]) || _text[end] == '_')) end++;
+            while (end < _text.Length && (char.IsLetterOrDigit(_text[end]) || _text[end] == '_'))
+            {
+                end++;
+            }
+
             return !Unit.IsCurrency(_text[position..end]);
         }
 
@@ -317,17 +438,30 @@ public sealed partial class ExpressionParser
     /// </summary>
     private bool TryConsumeGroupSeparator()
     {
-        if (AtEnd || !IsGroupSeparator(Current)) return false;
+        if (AtEnd || !IsGroupSeparator(Current))
+        {
+            return false;
+        }
 
         var digitsStart = _position + 1;
         var digitsEnd = digitsStart + 3;
-        if (digitsEnd > _text.Length) return false;
-        for (var i = digitsStart; i < digitsEnd; i++)
+        if (digitsEnd > _text.Length)
         {
-            if (!char.IsAsciiDigit(_text[i])) return false;
+            return false;
         }
 
-        if (digitsEnd < _text.Length && char.IsAsciiDigit(_text[digitsEnd])) return false;
+        for (var i = digitsStart; i < digitsEnd; i++)
+        {
+            if (!char.IsAsciiDigit(_text[i]))
+            {
+                return false;
+            }
+        }
+
+        if (digitsEnd < _text.Length && char.IsAsciiDigit(_text[digitsEnd]))
+        {
+            return false;
+        }
 
         _position++;
         return true;
@@ -336,29 +470,51 @@ public sealed partial class ExpressionParser
     private bool IsGroupSeparator(char c)
     {
         var separator = _culture.NumberFormat.NumberGroupSeparator;
-        if (separator.Length != 1) return false;
+        if (separator.Length != 1)
+        {
+            return false;
+        }
 
         var s = separator[0];
-        if (char.IsWhiteSpace(s)) return c is ' ' or '\u00A0' or '\u202F'; // eg. de-AT and fr-FR use (non-breaking) spaces
-        if (s is '\'' or '’') return c is '\'' or '’'; // de-CH
+        if (char.IsWhiteSpace(s))
+        {
+            return c is ' ' or '\u00A0' or '\u202F'; // eg. de-AT and fr-FR use (non-breaking) spaces
+        }
+
+        if (s is '\'' or '’')
+        {
+            return c is '\'' or '’'; // de-CH
+        }
+
         return c == s;
     }
 
     private bool TryConsume(char c)
     {
-        if (AtEnd || Current != c) return false;
+        if (AtEnd || Current != c)
+        {
+            return false;
+        }
+
         _position++;
         return true;
     }
 
     private void SkipWhitespace()
     {
-        while (!AtEnd && char.IsWhiteSpace(Current)) _position++;
+        while (!AtEnd && char.IsWhiteSpace(Current))
+        {
+            _position++;
+        }
     }
 
     private CalculationException Unexpected()
     {
-        if (AtEnd) return new CalculationException("The formula ends unexpectedly.");
+        if (AtEnd)
+        {
+            return new CalculationException("The formula ends unexpectedly.");
+        }
+
         return new CalculationException($"Unexpected \"{Current}\" at position {_position + 1}{SeparatorHint()}.");
     }
 
@@ -368,7 +524,11 @@ public sealed partial class ExpressionParser
     private string SeparatorHint()
     {
         var format = _culture.NumberFormat;
-        if (!NumberWithSeparatorRegex().IsMatch(_text)) return "";
+        if (!NumberWithSeparatorRegex().IsMatch(_text))
+        {
+            return "";
+        }
+
         return $" (the culture is \"{_culture.Name}\", so the decimal separator is \"{format.NumberDecimalSeparator}\" and the thousands separator is \"{format.NumberGroupSeparator}\")";
     }
 }

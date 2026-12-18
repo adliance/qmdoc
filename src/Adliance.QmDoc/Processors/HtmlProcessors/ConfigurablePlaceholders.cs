@@ -12,8 +12,15 @@ public class ConfigurablePlaceholders : IHtmlProcessor
 
     public ConfigurablePlaceholders(string sourceFileName, string? pathToJsonFile)
     {
-        if (string.IsNullOrWhiteSpace(pathToJsonFile)) return;
-        if (!Path.IsPathRooted(pathToJsonFile)) pathToJsonFile = Path.Combine(Path.GetDirectoryName(sourceFileName)!, pathToJsonFile);
+        if (string.IsNullOrWhiteSpace(pathToJsonFile))
+        {
+            return;
+        }
+
+        if (!Path.IsPathRooted(pathToJsonFile))
+        {
+            pathToJsonFile = Path.Combine(Path.GetDirectoryName(sourceFileName)!, pathToJsonFile);
+        }
 
         var file = new FileInfo(pathToJsonFile);
 

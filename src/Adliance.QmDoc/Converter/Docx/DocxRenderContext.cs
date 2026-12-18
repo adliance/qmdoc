@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -58,7 +57,10 @@ internal sealed partial class DocxRenderContext(string sourceFilePath, DocxTheme
         foreach (var block in document.Descendants<HeadingBlock>())
         {
             var id = block.GetAttributes().Id;
-            if (string.IsNullOrWhiteSpace(id) || _headingsById.ContainsKey(id)) continue;
+            if (string.IsNullOrWhiteSpace(id) || _headingsById.ContainsKey(id))
+            {
+                continue;
+            }
 
             var text = GetText(block).Trim();
             var heading = new Heading(text, GetBookmarkName(id));
@@ -66,7 +68,10 @@ internal sealed partial class DocxRenderContext(string sourceFilePath, DocxTheme
 
             // heading ids used to be ASCII-only, so existing documents may still contain links like "#elimination-des-dechets"
             var legacyId = LinkHelper.Urilize(text, allowOnlyAscii: true);
-            if (!string.IsNullOrEmpty(legacyId)) _headingsByLegacyId.TryAdd(legacyId, heading);
+            if (!string.IsNullOrEmpty(legacyId))
+            {
+                _headingsByLegacyId.TryAdd(legacyId, heading);
+            }
         }
     }
 
@@ -88,7 +93,10 @@ internal sealed partial class DocxRenderContext(string sourceFilePath, DocxTheme
     public static string GetBookmarkName(string id)
     {
         var name = "_" + InvalidBookmarkCharacters().Replace(id, "_");
-        if (name.Length <= 40) return name;
+        if (name.Length <= 40)
+        {
+            return name;
+        }
 
         var hash = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(id)))[..8];
         return name[..31] + "_" + hash;
@@ -96,7 +104,11 @@ internal sealed partial class DocxRenderContext(string sourceFilePath, DocxTheme
 
     private static string GetText(ContainerInline? inline)
     {
-        if (inline == null) return "";
+        if (inline == null)
+        {
+            return "";
+        }
+
         var sb = new StringBuilder();
         foreach (var child in inline.Descendants())
         {
@@ -125,7 +137,10 @@ internal sealed partial class DocxRenderContext(string sourceFilePath, DocxTheme
         renderer.Cursor.GoInto(target);
         render();
         renderer.Cursor.PopAndAdvanceAfter(null);
-        if (insertAfter != null) renderer.Cursor.SetAfter(insertAfter);
+        if (insertAfter != null)
+        {
+            renderer.Cursor.SetAfter(insertAfter);
+        }
     }
 
     /// <summary>

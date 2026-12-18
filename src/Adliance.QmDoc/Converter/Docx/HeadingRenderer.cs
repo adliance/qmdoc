@@ -17,12 +17,22 @@ internal sealed class HeadingRenderer(DocxRenderContext context) : LeafBlockPara
         var paragraph = WriteAsParagraph(renderer, obj, styleId);
 
         var bookmarkName = DocxRenderContext.GetBookmarkNameOfHeading(obj);
-        if (bookmarkName == null) return;
+        if (bookmarkName == null)
+        {
+            return;
+        }
 
         var id = context.NextBookmarkId().ToXml();
         var start = new BookmarkStart { Name = bookmarkName, Id = id };
-        if (paragraph.ParagraphProperties != null) paragraph.InsertAfter(start, paragraph.ParagraphProperties);
-        else paragraph.PrependChild(start);
+        if (paragraph.ParagraphProperties != null)
+        {
+            paragraph.InsertAfter(start, paragraph.ParagraphProperties);
+        }
+        else
+        {
+            paragraph.PrependChild(start);
+        }
+
         paragraph.AppendChild(new BookmarkEnd { Id = id });
     }
 }

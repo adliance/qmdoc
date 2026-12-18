@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace Adliance.QmDoc.Processors.MarkdownProcessors;
 
-public class GitVersionsPlaceholder(IList<GitService.Change> changes): IMarkdownProcessor
+public class GitVersionsPlaceholder(IList<GitService.Change> changes) : IMarkdownProcessor
 {
     public const string Placeholder = "GIT_VERSIONS";
 
@@ -46,7 +46,11 @@ public class GitVersionsPlaceholder(IList<GitService.Change> changes): IMarkdown
     /// </summary>
     private static string GetDetails(GitService.Change change)
     {
-        if (change.Message.Length <= change.MessageShort.Length || !change.Message.StartsWith(change.MessageShort, StringComparison.Ordinal)) return "";
+        if (change.Message.Length <= change.MessageShort.Length || !change.Message.StartsWith(change.MessageShort, StringComparison.Ordinal))
+        {
+            return "";
+        }
+
         return Regex.Replace(change.Message[change.MessageShort.Length..], @"\s+", " ").Trim();
     }
 }

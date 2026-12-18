@@ -34,7 +34,9 @@ internal static class FooterProcessor
                 new Run(new RunProperties(new FontSize { Val = "2" }))));
 
         foreach (var existing in sectPr.Elements<FooterReference>().ToList())
+        {
             existing.Remove();
+        }
 
         // the footer reference must be the first child of the section properties
         sectPr.InsertAt(new FooterReference
@@ -48,7 +50,10 @@ internal static class FooterProcessor
     {
         var pageWidth = (int?)sectPr.GetFirstChild<PageSize>()?.Width?.Value;
         var margin = sectPr.GetFirstChild<PageMargin>();
-        if (pageWidth == null || margin?.Left?.Value == null || margin.Right?.Value == null) return DefaultTextWidth;
+        if (pageWidth == null || margin?.Left?.Value == null || margin.Right?.Value == null)
+        {
+            return DefaultTextWidth;
+        }
 
         var textWidth = pageWidth.Value - (int)margin.Left.Value - (int)margin.Right.Value;
         return textWidth > PageNumberWidth * 2 ? textWidth : DefaultTextWidth;
@@ -68,7 +73,7 @@ internal static class FooterProcessor
                     new InsideHorizontalBorder { Val = none },
                     new InsideVerticalBorder { Val = none }),
                 new TableLayout { Type = TableLayoutValues.Fixed }, // order matters, must come after the borders
-                // no cell margins, so that the footer starts and ends at the same position as the text
+                                                                    // no cell margins, so that the footer starts and ends at the same position as the text
                 new TableCellMarginDefault(
                     new TableCellLeftMargin { Width = 0, Type = TableWidthValues.Dxa },
                     new TableCellRightMargin { Width = 0, Type = TableWidthValues.Dxa })),
@@ -80,7 +85,9 @@ internal static class FooterProcessor
         var titleCell = Cell(textWidth - PageNumberWidth);
         titleCell.AppendChild(Paragraph(JustificationValues.Left, spacingBefore: 60, TextRun(title, 18)));
         if (!string.IsNullOrWhiteSpace(version))
+        {
             titleCell.AppendChild(Paragraph(JustificationValues.Left, spacingBefore: 0, TextRun(version, 15)));
+        }
 
         // Right: <PAGE> | <NUMPAGES>
         var pageParagraph = Paragraph(JustificationValues.Right, spacingBefore: 60);

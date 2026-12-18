@@ -31,11 +31,21 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
         var rows = table.OfType<MdTableRow>().ToList();
 
         // the table of contents has an empty header row
-        if (isToc) rows = rows.Where(r => !r.IsHeader || r.OfType<MdTableCell>().Any(c => c.Any(b => b is LeafBlock { Inline.FirstChild: not null }))).ToList();
+        if (isToc)
+        {
+            rows = rows.Where(r => !r.IsHeader || r.OfType<MdTableCell>().Any(c => c.Any(b => b is LeafBlock { Inline.FirstChild: not null }))).ToList();
+        }
 
         var columnCount = table.ColumnDefinitions.Count;
-        foreach (var row in rows) columnCount = Math.Max(columnCount, row.OfType<MdTableCell>().Sum(c => Math.Max(1, c.ColumnSpan)));
-        if (columnCount == 0 || rows.Count == 0) return;
+        foreach (var row in rows)
+        {
+            columnCount = Math.Max(columnCount, row.OfType<MdTableCell>().Sum(c => Math.Max(1, c.ColumnSpan)));
+        }
+
+        if (columnCount == 0 || rows.Count == 0)
+        {
+            return;
+        }
 
         // CSS: 10px padding, or "5px 10px" in the table of contents
         var verticalPadding = theme.ToTwips(isToc ? theme.MarginBasePx / 2 : theme.MarginBasePx).ToXml();
@@ -65,8 +75,14 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
         foreach (var row in rows)
         {
             var oxRow = new OxTableRow();
-            if (row.IsHeader) oxRow.AppendChild(new TableRowProperties(new CantSplit(), new TableHeader()));
-            else oxRow.AppendChild(new TableRowProperties(new CantSplit()));
+            if (row.IsHeader)
+            {
+                oxRow.AppendChild(new TableRowProperties(new CantSplit(), new TableHeader()));
+            }
+            else
+            {
+                oxRow.AppendChild(new TableRowProperties(new CantSplit()));
+            }
 
             // CSS: tr:nth-of-type(even) in the body has the alternate background
             var background = row.IsHeader ? null : bodyRowIndex++ % 2 == 1 ? theme.TableAlternateBackgroundColor : theme.TableBackgroundColor;
@@ -110,7 +126,11 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
     /// </summary>
     private static bool IsTableOfContents(MdTable table)
     {
-        if (table.Parent is not { } parent) return false;
+        if (table.Parent is not { } parent)
+        {
+            return false;
+        }
+
         var index = parent.IndexOf(table);
         return index > 0 && parent[index - 1] is HtmlBlock html && html.Lines.ToString().Contains("class=\"toc\"", StringComparison.OrdinalIgnoreCase);
     }
@@ -119,18 +139,28 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
     {
         var theme = context.Theme;
         var properties = new TableCellProperties(new TableCellWidth { Width = "0", Type = TableWidthUnitValues.Auto });
-        if (span > 1) properties.AppendChild(new GridSpan { Val = span });
+        if (span > 1)
+        {
+            properties.AppendChild(new GridSpan { Val = span });
+        }
 
         if (withHeaderBorder)
         {
             // CSS: 2px border below the header
             properties.AppendChild(new TableCellBorders(new BottomBorder
             {
-                Val = BorderValues.Single, Size = (uint)Math.Round(theme.ToPoints(2) * 8), Space = 0, Color = theme.TableBorderColor
+                Val = BorderValues.Single,
+                Size = (uint)Math.Round(theme.ToPoints(2) * 8),
+                Space = 0,
+                Color = theme.TableBorderColor
             }));
         }
 
-        if (background != null) properties.AppendChild(new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = background });
+        if (background != null)
+        {
+            properties.AppendChild(new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = background });
+        }
+
         properties.AppendChild(new TableCellVerticalAlignment { Val = withHeaderBorder ? TableVerticalAlignmentValues.Bottom : TableVerticalAlignmentValues.Top });
         return properties;
     }
@@ -145,14 +175,24 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
         var fontSize = theme.ToHalfPoints(sizePx);
         var codeFontSize = theme.ToHalfPoints(sizePx * 0.85);
 
-        if (!cell.Elements<Paragraph>().Any()) cell.AppendChild(new Paragraph());
+        if (!cell.Elements<Paragraph>().Any())
+        {
+            cell.AppendChild(new Paragraph());
+        }
 
         foreach (var paragraph in cell.Elements<Paragraph>())
         {
             var pPr = paragraph.ParagraphProperties ??= new ParagraphProperties();
-            if (pPr.ParagraphStyleId?.Val?.Value is not (null or ThemeStylesProcessor.NormalStyle)) continue; // eg. lists
+            if (pPr.ParagraphStyleId?.Val?.Value is not (null or ThemeStylesProcessor.NormalStyle))
+            {
+                continue; // eg. lists
+            }
 
-            if (isHeader) pPr.KeepNext = new KeepNext();
+            if (isHeader)
+            {
+                pPr.KeepNext = new KeepNext();
+            }
+
             pPr.SpacingBetweenLines = new SpacingBetweenLines { Before = "0", After = "0" };
             pPr.Justification = new Justification
             {
@@ -174,11 +214,18 @@ internal sealed class TableRenderer(DocxRenderContext context) : MarkdownObjectR
 
                 if (isHeader)
                 {
-                    if (size != codeFontSize) rPr.RunFonts ??= new RunFonts { Ascii = theme.HeadingFontFamily, HighAnsi = theme.HeadingFontFamily, ComplexScript = theme.HeadingFontFamily };
+                    if (size != codeFontSize)
+                    {
+                        rPr.RunFonts ??= new RunFonts { Ascii = theme.HeadingFontFamily, HighAnsi = theme.HeadingFontFamily, ComplexScript = theme.HeadingFontFamily };
+                    }
+
                     rPr.Bold = new Bold();
                 }
 
-                if (isToc && run.Ancestors<Hyperlink>().Any()) rPr.Color = new Color { Val = theme.TextColor };
+                if (isToc && run.Ancestors<Hyperlink>().Any())
+                {
+                    rPr.Color = new Color { Val = theme.TextColor };
+                }
             }
         }
     }

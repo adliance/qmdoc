@@ -35,7 +35,11 @@ internal static class LineDiff
         int aLine = 0, bLine = 0;
         foreach (var (matchA, matchB) in matches)
         {
-            if (matchA > aLine || matchB > bLine) blocks.Add(new Block(aLine, matchA - aLine, bLine, matchB - bLine));
+            if (matchA > aLine || matchB > bLine)
+            {
+                blocks.Add(new Block(aLine, matchA - aLine, bLine, matchB - bLine));
+            }
+
             aLine = matchA + 1;
             bLine = matchB + 1;
         }
@@ -45,7 +49,11 @@ internal static class LineDiff
 
     private static int Id(Dictionary<string, int> ids, string line)
     {
-        if (!ids.TryGetValue(line, out var id)) ids[line] = id = ids.Count;
+        if (!ids.TryGetValue(line, out var id))
+        {
+            ids[line] = id = ids.Count;
+        }
+
         return id;
     }
 
@@ -54,10 +62,17 @@ internal static class LineDiff
     /// </summary>
     private static void Match(int[] a, int aStart, int aEnd, int[] b, int bStart, int bEnd, List<(int A, int B)> matches)
     {
-        while (aStart < aEnd && bStart < bEnd && a[aStart] == b[bStart]) matches.Add((aStart++, bStart++));
+        while (aStart < aEnd && bStart < bEnd && a[aStart] == b[bStart])
+        {
+            matches.Add((aStart++, bStart++));
+        }
 
         var suffix = 0;
-        while (aStart < aEnd - suffix && bStart < bEnd - suffix && a[aEnd - suffix - 1] == b[bEnd - suffix - 1]) suffix++;
+        while (aStart < aEnd - suffix && bStart < bEnd - suffix && a[aEnd - suffix - 1] == b[bEnd - suffix - 1])
+        {
+            suffix++;
+        }
+
         aEnd -= suffix;
         bEnd -= suffix;
 
@@ -82,7 +97,10 @@ internal static class LineDiff
             }
         }
 
-        for (var i = 0; i < suffix; i++) matches.Add((aEnd + i, bEnd + i));
+        for (var i = 0; i < suffix; i++)
+        {
+            matches.Add((aEnd + i, bEnd + i));
+        }
     }
 
     /// <summary>
@@ -99,7 +117,11 @@ internal static class LineDiff
 
         for (var i = bStart; i < bEnd; i++)
         {
-            if (!occurrences.TryGetValue(b[i], out var o)) continue;
+            if (!occurrences.TryGetValue(b[i], out var o))
+            {
+                continue;
+            }
+
             occurrences[b[i]] = o with { CountB = o.CountB + 1, IndexB = i };
         }
 
@@ -118,17 +140,33 @@ internal static class LineDiff
             while (low < high)
             {
                 var middle = (low + high) / 2;
-                if (candidates[tails[middle]].A < candidates[i].A) low = middle + 1;
-                else high = middle;
+                if (candidates[tails[middle]].A < candidates[i].A)
+                {
+                    low = middle + 1;
+                }
+                else
+                {
+                    high = middle;
+                }
             }
 
             previous[i] = low > 0 ? tails[low - 1] : -1;
-            if (low == tails.Count) tails.Add(i);
-            else tails[low] = i;
+            if (low == tails.Count)
+            {
+                tails.Add(i);
+            }
+            else
+            {
+                tails[low] = i;
+            }
         }
 
         var result = new List<(int A, int B)>();
-        for (var i = tails.Count > 0 ? tails[^1] : -1; i >= 0; i = previous[i]) result.Add(candidates[i]);
+        for (var i = tails.Count > 0 ? tails[^1] : -1; i >= 0; i = previous[i])
+        {
+            result.Add(candidates[i]);
+        }
+
         result.Reverse();
         return result;
     }
@@ -150,9 +188,18 @@ internal static class LineDiff
         int x = 0, y = 0;
         while (x < n && y < m)
         {
-            if (a[aStart + x] == b[bStart + y]) matches.Add((aStart + x++, bStart + y++));
-            else if (lengths[x, y + 1] >= lengths[x + 1, y]) y++;
-            else x++;
+            if (a[aStart + x] == b[bStart + y])
+            {
+                matches.Add((aStart + x++, bStart + y++));
+            }
+            else if (lengths[x, y + 1] >= lengths[x + 1, y])
+            {
+                y++;
+            }
+            else
+            {
+                x++;
+            }
         }
     }
 }

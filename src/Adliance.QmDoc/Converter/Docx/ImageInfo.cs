@@ -24,7 +24,10 @@ internal sealed record ImageInfo(ImagePartType PartType, int Width, int Height)
     private static ImageInfo? ReadPng(byte[] data)
     {
         ReadOnlySpan<byte> signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-        if (data.Length < 24 || !data.AsSpan(0, 8).SequenceEqual(signature)) return null;
+        if (data.Length < 24 || !data.AsSpan(0, 8).SequenceEqual(signature))
+        {
+            return null;
+        }
 
         // the IHDR chunk always comes first
         return new ImageInfo(ImagePartType.Png,
@@ -34,7 +37,11 @@ internal sealed record ImageInfo(ImagePartType PartType, int Width, int Height)
 
     private static ImageInfo? ReadGif(byte[] data)
     {
-        if (data.Length < 10 || data[0] != 'G' || data[1] != 'I' || data[2] != 'F') return null;
+        if (data.Length < 10 || data[0] != 'G' || data[1] != 'I' || data[2] != 'F')
+        {
+            return null;
+        }
+
         return new ImageInfo(ImagePartType.Gif,
             BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6, 2)),
             BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(8, 2)));
@@ -42,7 +49,10 @@ internal sealed record ImageInfo(ImagePartType PartType, int Width, int Height)
 
     private static ImageInfo? ReadJpeg(byte[] data)
     {
-        if (data.Length < 4 || data[0] != 0xFF || data[1] != 0xD8) return null;
+        if (data.Length < 4 || data[0] != 0xFF || data[1] != 0xD8)
+        {
+            return null;
+        }
 
         var position = 2;
         while (position + 9 < data.Length)

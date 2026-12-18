@@ -16,7 +16,10 @@ public static class LenientMatching
     public static List<int> FindPartial(IReadOnlyList<string> names, string search)
     {
         search = search.Trim();
-        if (search.Length == 0) return [];
+        if (search.Length == 0)
+        {
+            return [];
+        }
 
         var startsWith = IndexesWhere(names, n => n.StartsWith(search, StringComparison.OrdinalIgnoreCase));
         return startsWith.Count > 0 ? startsWith : IndexesWhere(names, n => n.Contains(search, StringComparison.OrdinalIgnoreCase));

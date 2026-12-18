@@ -35,7 +35,10 @@ public class IncludesProcessor(string sourceFilePath, string theme) : IMarkdownP
         var codeSpans = CodeSpans.Find(markdown, markdownContext.Pipeline);
         return IncludeRegex.Replace(markdown, m =>
         {
-            if (codeSpans.Contains(m.Index)) return m.Value; // allows to show the include syntax in code examples
+            if (codeSpans.Contains(m.Index))
+            {
+                return m.Value; // allows to show the include syntax in code examples
+            }
 
             var includePath = m.Groups[1].Value.Trim();
             var resolvedPath = ResolvePath(currentFilePath, includePath);
@@ -64,7 +67,11 @@ public class IncludesProcessor(string sourceFilePath, string theme) : IMarkdownP
     /// </summary>
     private static string WithoutFrontmatter(string content)
     {
-        if (!content.StartsWith("---", StringComparison.Ordinal)) return content;
+        if (!content.StartsWith("---", StringComparison.Ordinal))
+        {
+            return content;
+        }
+
         try
         {
             return new MarkdownProcessorContext(content).Frontmatter.MarkdownWithoutFrontmatter;
@@ -83,13 +90,19 @@ public class IncludesProcessor(string sourceFilePath, string theme) : IMarkdownP
         foreach (var candidate in candidates)
         {
             var relativeToCurrentFile = Path.Combine(currentFileDirectory, candidate);
-            if (File.Exists(relativeToCurrentFile)) return new FileInfo(relativeToCurrentFile).FullName;
+            if (File.Exists(relativeToCurrentFile))
+            {
+                return new FileInfo(relativeToCurrentFile).FullName;
+            }
         }
 
         foreach (var candidate in candidates)
         {
             var relativeToTheme = Path.Combine(OptionsProvider.DataDirectory, "themes", theme, candidate);
-            if (File.Exists(relativeToTheme)) return new FileInfo(relativeToTheme).FullName;
+            if (File.Exists(relativeToTheme))
+            {
+                return new FileInfo(relativeToTheme).FullName;
+            }
         }
 
         return null;

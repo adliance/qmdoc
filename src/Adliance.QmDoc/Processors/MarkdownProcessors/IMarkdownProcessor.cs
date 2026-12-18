@@ -90,7 +90,10 @@ public class MarkdownProcessorContext
     public void ReplacePlaceholder(string placeholder, string replaceWith)
     {
         var regex = new Regex(PlaceholderPattern(Regex.Escape(placeholder)), RegexOptions.IgnoreCase);
-        if (!regex.IsMatch(Markdown)) return;
+        if (!regex.IsMatch(Markdown))
+        {
+            return;
+        }
 
         var codeSpans = IsTemplate ? null : CodeSpans.Find(Markdown, Pipeline);
         // use a MatchEvaluator, so that "$0" or "$$" in the value are inserted as they are and not interpreted as substitutions

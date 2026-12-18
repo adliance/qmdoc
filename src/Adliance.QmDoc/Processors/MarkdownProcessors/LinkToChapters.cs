@@ -30,13 +30,20 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
 
         markdownContext.Markdown = Regex.Replace(markdownContext.Markdown, @"(?<![!\]])\[#([^\[\]]*)\](?![(\[])", m =>
         {
-            if (codeSpans.Contains(m.Index)) return m.Value;
+            if (codeSpans.Contains(m.Index))
+            {
+                return m.Value;
+            }
 
             var segments = m.Groups[1].Value.Split(PathSeparator).Select(x => x.Trim()).ToArray();
             if (segments.Any(string.IsNullOrEmpty))
             {
                 // "[#]" is probably not meant as a chapter link at all, but "[#Risk Analysis > ]" is
-                if (!string.IsNullOrWhiteSpace(m.Groups[1].Value)) markdownContext.Errors.Add(new ProcessorError(filePath, $"The chapter link \"{m.Value}\" contains an empty chapter title."));
+                if (!string.IsNullOrWhiteSpace(m.Groups[1].Value))
+                {
+                    markdownContext.Errors.Add(new ProcessorError(filePath, $"The chapter link \"{m.Value}\" contains an empty chapter title."));
+                }
+
                 return m.Value;
             }
 
@@ -59,17 +66,28 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
             candidates = LenientMatching.FindPartial(possible.Select(h => h.Title).ToList(), segments[^1]).Select(i => possible[i]).ToList();
         }
 
-        if (candidates.Count == 1) return candidates[0].Id;
+        if (candidates.Count == 1)
+        {
+            return candidates[0].Id;
+        }
 
         if (candidates.Count == 0)
         {
             // links without a path fall through to the check for non-existing chapters in SetCorrectChaptersLinkTitle
-            if (segments.Length > 1) markdownContext.Errors.Add(new ProcessorError(filePath, $"Unable to find a chapter matching \"{link}\"."));
+            if (segments.Length > 1)
+            {
+                markdownContext.Errors.Add(new ProcessorError(filePath, $"Unable to find a chapter matching \"{link}\"."));
+            }
+
             return slugs[^1];
         }
 
         var errorMessage = $"The chapter link \"{link}\" is ambiguous, linking to the first match. Add parent chapters to the link to make it unique, e.g.:";
-        foreach (var c in candidates) errorMessage += $"{Environment.NewLine}  - [#{string.Join($" {PathSeparator} ", c.Path)}]";
+        foreach (var c in candidates)
+        {
+            errorMessage += $"{Environment.NewLine}  - [#{string.Join($" {PathSeparator} ", c.Path)}]";
+        }
+
         markdownContext.Errors.Add(new ProcessorError(filePath, errorMessage));
         return candidates[0].Id;
     }
@@ -83,7 +101,10 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
         var i = 0;
         foreach (var parent in heading.Parents)
         {
-            if (i < parentSegments.Length && (parent.Slug == GetChapterId(parentSegments[i]) || parent.Title.Contains(parentSegments[i], StringComparison.OrdinalIgnoreCase))) i++;
+            if (i < parentSegments.Length && (parent.Slug == GetChapterId(parentSegments[i]) || parent.Title.Contains(parentSegments[i], StringComparison.OrdinalIgnoreCase)))
+            {
+                i++;
+            }
         }
 
         return i == parentSegments.Length;
@@ -99,9 +120,16 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
         {
             var text = ExtractText(block);
             var id = block.GetAttributes().Id;
-            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(id)) continue;
+            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(id))
+            {
+                continue;
+            }
 
-            while (stack.Count > 0 && stack.Peek().Level >= block.Level) stack.Pop();
+            while (stack.Count > 0 && stack.Peek().Level >= block.Level)
+            {
+                stack.Pop();
+            }
+
             var heading = new Heading(block.Level, text, GetChapterId(text), id, stack.Reverse().ToList());
             stack.Push(heading);
             result.Add(heading);
@@ -115,13 +143,22 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
     /// </summary>
     public static string ExtractText(HeadingBlock heading)
     {
-        if (heading.Inline == null) return string.Empty;
+        if (heading.Inline == null)
+        {
+            return string.Empty;
+        }
 
         var sb = new StringBuilder();
         foreach (var inline in heading.Inline.Descendants<Inline>())
         {
-            if (inline is LiteralInline literal) sb.Append(literal.Content.ToString());
-            else if (inline is CodeInline code) sb.Append(code.Content);
+            if (inline is LiteralInline literal)
+            {
+                sb.Append(literal.Content.ToString());
+            }
+            else if (inline is CodeInline code)
+            {
+                sb.Append(code.Content);
+            }
         }
 
         return sb.ToString().Trim();
@@ -134,7 +171,10 @@ public class LinkToChapters(string filePath) : IMarkdownProcessor
     /// </summary>
     public static string GetChapterId(string chapterName)
     {
-        if (string.IsNullOrWhiteSpace(chapterName)) throw new ArgumentException(null, nameof(chapterName));
+        if (string.IsNullOrWhiteSpace(chapterName))
+        {
+            throw new ArgumentException(null, nameof(chapterName));
+        }
 
         return LinkHelper.Urilize(chapterName.Trim(), allowOnlyAscii: false);
     }
